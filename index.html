@@ -144,6 +144,32 @@
       animation: floatReverse 4.2s ease-in-out infinite;
     }
 
+    /* Các giao diện tài khoản ZENUS (chỉ đổi nền và sắc độ panel, giữ nguyên bố cục). */
+    body.zenus-theme-midnight {
+      background-color: #020617;
+      background-image:
+        radial-gradient(circle at 16% 12%, rgba(30, 64, 175, .20), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(14, 116, 144, .16), transparent 45%),
+        linear-gradient(180deg, #020617 0%, #070b18 55%, #02040c 100%);
+    }
+    body.zenus-theme-midnight .bento-panel,
+    body.zenus-theme-midnight .bento-panel-purple {
+      background: linear-gradient(145deg, rgba(10, 17, 42, .88), rgba(5, 9, 25, .94));
+      border-color: rgba(96, 165, 250, .28);
+    }
+    body.zenus-theme-aurora {
+      background-color: #06131b;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(13, 148, 136, .24), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(59, 130, 246, .20), transparent 45%),
+        linear-gradient(180deg, #06131b 0%, #071624 55%, #050b16 100%);
+    }
+    body.zenus-theme-aurora .bento-panel,
+    body.zenus-theme-aurora .bento-panel-purple {
+      background: linear-gradient(145deg, rgba(7, 35, 48, .88), rgba(8, 18, 39, .94));
+      border-color: rgba(45, 212, 191, .30);
+    }
+
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
@@ -246,9 +272,13 @@
         </button>
 
         <!-- Nút Đăng nhập / Tài khoản -->
-        <button id="authHeaderBtn" onclick="handleHeaderAuthClick()" class="btn-purple-pill hover:brightness-110 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition">
+        <button id="authHeaderBtn" onclick="handleHeaderAuthClick()" class="btn-purple-pill hover:brightness-110 text-white px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 transition max-w-[190px]">
+          <img id="authHeaderAvatar" class="hidden w-6 h-6 rounded-full object-cover border border-cyan-300/60" alt="Ảnh đại diện" />
           <i id="authHeaderIcon" class="fa-solid fa-user text-xs"></i>
-          <span id="authHeaderLabel">Đăng nhập</span>
+          <span id="authHeaderLabel" class="truncate max-w-[105px]">Đăng nhập</span>
+        </button>
+        <button id="accountSettingsBtn" type="button" onclick="openSettingsModal()" class="hidden w-9 h-9 rounded-full bg-white/10 hover:bg-cyan-500/20 border border-cyan-400/30 text-cyan-200 items-center justify-center transition shrink-0" title="Cài đặt tài khoản" aria-label="Cài đặt tài khoản">
+          <i class="fa-solid fa-gear"></i>
         </button>
 
         <!-- Nút mở menu Mobile -->
@@ -683,6 +713,59 @@
     </div>
   </div>
 
+  <!-- MODAL CÀI ĐẶT TÀI KHOẢN -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="bento-panel rounded-3xl max-w-md w-full p-6 relative shadow-2xl max-h-[92vh] overflow-y-auto">
+      <button type="button" onclick="closeModal('settingsModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center" aria-label="Đóng cài đặt">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="mb-5 pr-8">
+        <h3 class="font-display font-extrabold text-xl text-white">Cài đặt tài khoản</h3>
+        <p class="text-xs text-slate-400 mt-1">Quản lý tên hiển thị, ảnh đại diện và giao diện ZENUS.</p>
+      </div>
+
+      <form id="accountSettingsForm" class="space-y-4" onsubmit="saveAccountSettings(event)">
+        <div class="flex items-center gap-4">
+          <img id="settingsAvatarPreview" alt="Ảnh đại diện xem trước" class="w-16 h-16 rounded-full object-cover bg-indigo-950 border border-cyan-400/40" />
+          <div class="flex-1 min-w-0">
+            <label for="settingsAvatarFile" class="block text-xs font-semibold text-slate-200 mb-1">Ảnh đại diện</label>
+            <input id="settingsAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" class="block w-full text-[11px] text-slate-300 file:mr-2 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-2 file:text-white" />
+            <p class="text-[10px] text-slate-500 mt-1">Ảnh được thu nhỏ trước khi lưu vào hồ sơ.</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="settingsDisplayName" class="block text-xs font-semibold text-slate-200 mb-1">Tên hiển thị</label>
+          <input id="settingsDisplayName" type="text" maxlength="40" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0f29] border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-cyan-400" placeholder="Nhập tên muốn hiển thị" />
+        </div>
+
+        <div>
+          <label for="settingsEmail" class="block text-xs font-semibold text-slate-200 mb-1">Email tài khoản</label>
+          <input id="settingsEmail" type="email" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0f29]/70 border border-indigo-400/20 text-sm text-slate-400" />
+        </div>
+
+        <div>
+          <label for="settingsTheme" class="block text-xs font-semibold text-slate-200 mb-1">Giao diện</label>
+          <select id="settingsTheme" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0f29] border border-indigo-400/30 text-sm text-white focus:outline-none focus:border-cyan-400">
+            <option value="cosmic">Vũ trụ ZENUS (mặc định)</option>
+            <option value="midnight">Đêm tối</option>
+            <option value="aurora">Cực quang</option>
+          </select>
+        </div>
+
+        <div id="settingsErrorBox" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs leading-relaxed"></div>
+
+        <div class="flex gap-2 pt-1">
+          <button type="submit" id="saveSettingsBtn" class="flex-1 py-2.5 rounded-xl btn-cyan-purple text-white font-bold text-xs">Lưu thay đổi</button>
+          <button type="button" onclick="logoutFirebase()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 font-semibold text-xs">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Đăng xuất
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL 2: VÍ TIỀN, NẠP TIỀN TPBANK & NHẬP MÃ VIP 1 LẦN -->
   <div id="walletModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="bento-panel-purple rounded-3xl max-w-lg w-full p-6 relative shadow-2xl max-h-[92vh] overflow-y-auto">
@@ -967,15 +1050,14 @@
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({
-    prompt: "select_account"
-});
+      prompt: "select_account"
+    });
 
     // Thông tin Ngân hàng TPBank của bạn
     const BANK_CONFIG = {
       bankId: "TPB", // Mã chuẩn VietQR cho TPBank
       accountNo: "10006510501",
-      accountName: "BACH THANH DO",
-      adminEmail: "admin@zenus.vn"
+      accountName: "BACH THANH DO"
     };
 
     // Dữ liệu Tài liệu ôn tập
@@ -1116,7 +1198,9 @@
     // State toàn cục
     let currentUser = null;
     let currentUserProfile = null;
+    let currentUserIsAdmin = false;
     let unsubscribeUserDoc = null;
+    let unsubscribeAdminDoc = null;
     let unsubscribeAdminCodes = null;
     let unsubscribeAdminOrders = null;
 
@@ -1127,45 +1211,121 @@
     let authMode = "signin";
 
     // =========================================================================
-    // LẮNG NGHE TRẠNG THÁI ĐĂNG NHẬP FIREBASE AUTH & ĐỒNG BỘ FIRESTORE
+    // LẮNG NGHE FIREBASE AUTH + ĐỒNG BỘ HỒ SƠ + PHÂN QUYỀN ADMIN
     // =========================================================================
+    function stopAdminDataListeners() {
+      if (unsubscribeAdminCodes) {
+        unsubscribeAdminCodes();
+        unsubscribeAdminCodes = null;
+      }
+      if (unsubscribeAdminOrders) {
+        unsubscribeAdminOrders();
+        unsubscribeAdminOrders = null;
+      }
+    }
+
+    function isActiveAdminSnapshot(snapshot) {
+      if (!snapshot || !snapshot.exists()) return false;
+      const data = snapshot.data();
+      return data.active === true && data.roles === "admin";
+    }
+
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
+      currentUserProfile = null;
+      currentUserIsAdmin = false;
+
       if (unsubscribeUserDoc) {
         unsubscribeUserDoc();
         unsubscribeUserDoc = null;
       }
+      if (unsubscribeAdminDoc) {
+        unsubscribeAdminDoc();
+        unsubscribeAdminDoc = null;
+      }
+      stopAdminDataListeners();
 
-      if (user) {
+      if (!user) {
+        currentUserProfile = null;
+        currentUserIsAdmin = false;
+        closeModal("settingsModal");
+        closeModal("walletModal");
+        closeModal("adminModal");
+        updateLoggedOutUI();
+        renderDocsGrid();
+        return;
+      }
+
+      try {
         const userRef = doc(db, "users", user.uid);
-        const snap = await getDoc(userRef);
+        const adminRef = doc(db, "admins", user.uid);
 
-        if (!snap.exists()) {
-          const isAdminEmail = user.email && user.email.toLowerCase() === BANK_CONFIG.adminEmail;
+        // Lấy đồng thời hồ sơ và quyền. Quyền Admin chỉ dựa trên admins/{uid}.
+        const [userSnap, adminSnap] = await Promise.all([
+          getDoc(userRef),
+          getDoc(adminRef)
+        ]);
+
+        // Bỏ qua kết quả cũ nếu tài khoản đã đổi trong lúc chờ Firestore.
+        if (!auth.currentUser || auth.currentUser.uid !== user.uid) return;
+
+        currentUserIsAdmin = isActiveAdminSnapshot(adminSnap);
+
+        if (!userSnap.exists()) {
           const newProfile = {
             email: user.email || "",
             displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Học viên ZENUS"),
+            avatarDataUrl: "",
+            theme: "cosmic",
             balance: 0,
-            isVip: isAdminEmail ? true : false,
+            isVip: currentUserIsAdmin,
             unlockedDocs: [],
-            role: isAdminEmail ? "admin" : "user",
+            role: currentUserIsAdmin ? "admin" : "user",
             createdAt: serverTimestamp()
           };
           await setDoc(userRef, newProfile);
         }
 
-        // Lắng nghe thời gian thực dữ liệu của user trên Firestore (tiền, gói VIP, tài liệu đã mở)
+        if (!auth.currentUser || auth.currentUser.uid !== user.uid) return;
+
+        // Theo dõi hồ sơ người dùng. Không lấy role từ users/{uid} làm quyền bảo mật.
         unsubscribeUserDoc = onSnapshot(userRef, (docSnap) => {
-          if (docSnap.exists()) {
-            currentUserProfile = docSnap.data();
-            updateLoggedInUI();
-            renderDocsGrid();
-          }
+          if (!docSnap.exists() || !currentUser || currentUser.uid !== user.uid) return;
+          currentUserProfile = {
+            ...docSnap.data(),
+            role: currentUserIsAdmin ? "admin" : "user"
+          };
+          updateLoggedInUI();
+          renderDocsGrid();
+        }, (error) => {
+          console.error("Lỗi đồng bộ hồ sơ người dùng:", error);
+          showToast("Không thể đồng bộ hồ sơ tài khoản. Hãy kiểm tra Firestore Rules.", "warn");
         });
-      } else {
-        currentUserProfile = null;
-        updateLoggedOutUI();
-        renderDocsGrid();
+
+        // Theo dõi trạng thái Admin theo thời gian thực, để quyền bị thu hồi được áp dụng ngay.
+        unsubscribeAdminDoc = onSnapshot(adminRef, (adminDocSnap) => {
+          if (!currentUser || currentUser.uid !== user.uid) return;
+          currentUserIsAdmin = isActiveAdminSnapshot(adminDocSnap);
+
+          if (!currentUserIsAdmin) {
+            closeModal("adminModal");
+            stopAdminDataListeners();
+          }
+
+          if (currentUserProfile) {
+            currentUserProfile.role = currentUserIsAdmin ? "admin" : "user";
+            updateLoggedInUI();
+          }
+        }, (error) => {
+          console.error("Lỗi kiểm tra quyền Admin:", error);
+          currentUserIsAdmin = false;
+          if (currentUserProfile) updateLoggedInUI();
+          showToast("Không thể xác minh quyền Admin.", "warn");
+        });
+      } catch (error) {
+        console.error("Lỗi khởi tạo tài khoản ZENUS:", error);
+        currentUserIsAdmin = false;
+        showToast("Đăng nhập thành công nhưng chưa tải được hồ sơ. Hãy kiểm tra Firestore Rules.", "warn");
       }
     });
 
@@ -1173,12 +1333,29 @@
       if (!currentUser || !currentUserProfile) return;
 
       const balance = Number(currentUserProfile.balance || 0);
-      const isVip = Boolean(currentUserProfile.isVip);
-      const isAdmin = currentUserProfile.role === "admin" || currentUser.email?.toLowerCase() === BANK_CONFIG.adminEmail;
+      const isVip = currentUserIsAdmin || Boolean(currentUserProfile.isVip);
+      // Quyền Admin chỉ lấy từ snapshot của admins/{uid}, không lấy từ users.role/email.
+      const isAdmin = currentUserIsAdmin;
+      const displayName = currentUserProfile.displayName || currentUser.displayName || "Tài khoản";
+      const avatar = currentUserProfile.avatarDataUrl || currentUser.photoURL || "";
 
-      // Header
-      document.getElementById("authHeaderLabel").textContent = currentUserProfile.displayName || "Tài khoản";
-      document.getElementById("authHeaderIcon").className = "fa-solid fa-circle-user text-cyan-300 text-sm";
+      document.getElementById("authHeaderLabel").textContent = displayName;
+      document.getElementById("authHeaderIcon").className = avatar
+        ? "fa-solid fa-circle-user text-cyan-300 text-sm hidden"
+        : "fa-solid fa-circle-user text-cyan-300 text-sm";
+
+      const headerAvatar = document.getElementById("authHeaderAvatar");
+      if (avatar) {
+        headerAvatar.src = avatar;
+        headerAvatar.classList.remove("hidden");
+      } else {
+        headerAvatar.removeAttribute("src");
+        headerAvatar.classList.add("hidden");
+      }
+
+      const settingsButton = document.getElementById("accountSettingsBtn");
+      settingsButton.classList.remove("hidden");
+      settingsButton.classList.add("flex");
 
       const walletBadge = document.getElementById("userWalletBadge");
       walletBadge.classList.remove("hidden");
@@ -1186,36 +1363,34 @@
       document.getElementById("headerBalanceText").textContent = balance.toLocaleString("vi-VN") + "đ";
 
       const vipTag = document.getElementById("headerVipTag");
-      if (isVip) vipTag.classList.remove("hidden");
-      else vipTag.classList.add("hidden");
+      vipTag.classList.toggle("hidden", !isVip);
 
-      // Nút Admin
       const adminBtn = document.getElementById("adminPanelBtn");
-      if (isAdmin) {
-        adminBtn.classList.remove("hidden");
-        adminBtn.classList.add("flex");
-      } else {
-        adminBtn.classList.add("hidden");
-        adminBtn.classList.remove("flex");
-      }
+      adminBtn.classList.toggle("hidden", !isAdmin);
+      adminBtn.classList.toggle("flex", isAdmin);
 
-      // Modal Ví
-      document.getElementById("walletUserName").textContent = currentUserProfile.displayName || "Thành viên";
+      document.getElementById("walletUserName").textContent = displayName;
       document.getElementById("walletUserEmail").textContent = currentUser.email || "";
       document.getElementById("walletModalBalance").textContent = balance.toLocaleString("vi-VN") + "đ";
       document.getElementById("logoutFooterRow").classList.remove("hidden");
 
-      // Cập nhật QR TPBank kèm email khách hàng
+      applyAccountTheme(currentUserProfile.theme || "cosmic");
       updateTpbankQrImages(currentUser.email);
     }
 
     function updateLoggedOutUI() {
       document.getElementById("authHeaderLabel").textContent = "Đăng nhập";
       document.getElementById("authHeaderIcon").className = "fa-solid fa-arrow-right text-xs";
+      const headerAvatar = document.getElementById("authHeaderAvatar");
+      headerAvatar.classList.add("hidden");
+      headerAvatar.removeAttribute("src");
+
+      const settingsButton = document.getElementById("accountSettingsBtn");
+      settingsButton.classList.add("hidden");
+      settingsButton.classList.remove("flex");
 
       document.getElementById("userWalletBadge").classList.add("hidden");
       document.getElementById("userWalletBadge").classList.remove("flex");
-
       document.getElementById("adminPanelBtn").classList.add("hidden");
       document.getElementById("adminPanelBtn").classList.remove("flex");
 
@@ -1224,8 +1399,132 @@
       document.getElementById("walletModalBalance").textContent = "0đ";
       document.getElementById("logoutFooterRow").classList.add("hidden");
 
+      applyAccountTheme(readSavedTheme());
       updateTpbankQrImages("");
     }
+
+    function readSavedTheme() {
+      try {
+        const theme = localStorage.getItem("zenus-theme");
+        return ["cosmic", "midnight", "aurora"].includes(theme) ? theme : "cosmic";
+      } catch (_) {
+        return "cosmic";
+      }
+    }
+
+    function applyAccountTheme(theme) {
+      const safeTheme = ["cosmic", "midnight", "aurora"].includes(theme) ? theme : "cosmic";
+      document.body.classList.remove("zenus-theme-midnight", "zenus-theme-aurora");
+      if (safeTheme === "midnight") document.body.classList.add("zenus-theme-midnight");
+      if (safeTheme === "aurora") document.body.classList.add("zenus-theme-aurora");
+      try { localStorage.setItem("zenus-theme", safeTheme); } catch (_) {}
+    }
+
+    function makeDefaultAvatar(name) {
+      const initial = String(name || "Z").trim().charAt(0).toUpperCase() || "Z";
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="64" fill="#172554"/><text x="64" y="83" text-anchor="middle" font-size="58" font-family="Arial,sans-serif" fill="#67e8f9">${initial.replace(/[&<>"']/g, "")}</text></svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    window.openSettingsModal = () => {
+      if (!currentUser || !currentUserProfile) {
+        showToast("Hãy đăng nhập trước khi mở cài đặt.", "warn");
+        return;
+      }
+      document.getElementById("settingsErrorBox").classList.add("hidden");
+      document.getElementById("settingsDisplayName").value =
+        currentUserProfile.displayName || currentUser.displayName || "";
+      document.getElementById("settingsEmail").value = currentUser.email || "";
+      document.getElementById("settingsTheme").value = currentUserProfile.theme || "cosmic";
+      document.getElementById("settingsAvatarPreview").src =
+        currentUserProfile.avatarDataUrl || currentUser.photoURL || makeDefaultAvatar(currentUserProfile.displayName);
+      document.getElementById("settingsAvatarFile").value = "";
+      openModal("settingsModal");
+    };
+
+    async function compressAvatarImage(file) {
+      if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        throw new Error("Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP.");
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error("Ảnh gốc tối đa 5 MB.");
+      }
+
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Không đọc được tệp ảnh."));
+        reader.onload = () => {
+          const image = new Image();
+          image.onerror = () => reject(new Error("Tệp ảnh không hợp lệ."));
+          image.onload = () => {
+            const maxSide = 128;
+            const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+            const context = canvas.getContext("2d");
+            if (!context) return reject(new Error("Trình duyệt không hỗ trợ xử lý ảnh."));
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            const output = canvas.toDataURL("image/jpeg", 0.68);
+            if (output.length > 60000) return reject(new Error("Ảnh sau nén vẫn quá lớn. Hãy chọn ảnh khác."));
+            resolve(output);
+          };
+          image.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+      return dataUrl;
+    }
+
+    window.saveAccountSettings = async (event) => {
+      event.preventDefault();
+      if (!currentUser || !currentUserProfile) return;
+
+      const errorBox = document.getElementById("settingsErrorBox");
+      const saveButton = document.getElementById("saveSettingsBtn");
+      const displayName = document.getElementById("settingsDisplayName").value.trim();
+      const requestedTheme = document.getElementById("settingsTheme").value;
+      const theme = ["cosmic", "midnight", "aurora"].includes(requestedTheme) ? requestedTheme : "cosmic";
+      const file = document.getElementById("settingsAvatarFile").files[0];
+
+      errorBox.classList.add("hidden");
+      if (!displayName) {
+        errorBox.textContent = "Tên hiển thị không được để trống.";
+        errorBox.classList.remove("hidden");
+        return;
+      }
+      if (displayName.length > 40) {
+        errorBox.textContent = "Tên hiển thị tối đa 40 ký tự.";
+        errorBox.classList.remove("hidden");
+        return;
+      }
+
+      saveButton.disabled = true;
+      saveButton.textContent = "Đang lưu...";
+      try {
+        let avatarDataUrl = currentUserProfile.avatarDataUrl || "";
+        if (file) avatarDataUrl = await compressAvatarImage(file);
+
+        // Chỉ cập nhật các trường hồ sơ được phép; không ghi balance, VIP hoặc role.
+        await updateDoc(doc(db, "users", currentUser.uid), {
+          displayName,
+          avatarDataUrl,
+          theme,
+          updatedAt: serverTimestamp()
+        });
+        await updateProfile(currentUser, { displayName });
+
+        closeModal("settingsModal");
+        showToast("Đã cập nhật tên, ảnh đại diện và giao diện.");
+      } catch (error) {
+        console.error("Lỗi lưu cài đặt tài khoản:", error);
+        errorBox.textContent = error.message || "Không thể lưu cài đặt. Hãy kiểm tra Firestore Rules.";
+        errorBox.classList.remove("hidden");
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Lưu thay đổi";
+      }
+    };
 
     // Tạo QR TPBank động
     function updateTpbankQrImages(email) {
@@ -1239,6 +1538,20 @@
       document.getElementById("modalTpbankQrImg").src = qrUrl;
       document.getElementById("transferMemoPreview").textContent = memo;
     }
+
+    document.getElementById("settingsAvatarFile").addEventListener("change", async (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const errorBox = document.getElementById("settingsErrorBox");
+      errorBox.classList.add("hidden");
+      try {
+        document.getElementById("settingsAvatarPreview").src = await compressAvatarImage(file);
+      } catch (error) {
+        errorBox.textContent = error.message || "Không thể xem trước ảnh.";
+        errorBox.classList.remove("hidden");
+        event.target.value = "";
+      }
+    });
 
     // =========================================================================
     // ĐĂNG NHẬP GOOGLE & EMAIL/MẬT KHẨU
@@ -1335,9 +1648,15 @@
     };
 
     window.logoutFirebase = async () => {
-      await signOut(auth);
-      closeModal("walletModal");
-      showToast("Đã đăng xuất tài khoản.");
+      try {
+        await signOut(auth);
+        closeModal("walletModal");
+        closeModal("settingsModal");
+        showToast("Đã đăng xuất tài khoản.");
+      } catch (error) {
+        console.error("Lỗi đăng xuất:", error);
+        showToast("Không thể đăng xuất. Vui lòng thử lại.", "warn");
+      }
     };
 
     // =========================================================================
@@ -1412,6 +1731,10 @@
     // BẢNG QUẢN TRỊ ADMIN: TẠO MÃ 1 LẦN & XEM ĐƠN ĐẶT SLIDE
     // =========================================================================
     window.openAdminModal = () => {
+      if (!currentUser || !currentUserIsAdmin) {
+        showToast("Tài khoản này không có quyền quản trị.", "warn");
+        return;
+      }
       openModal("adminModal");
       subscribeAdminData();
     };
@@ -1426,11 +1749,19 @@
     };
 
     window.adminCreateVipCode = async () => {
-      if (!currentUser) return;
+      if (!currentUser || !currentUserIsAdmin) {
+        showToast("Bạn không có quyền tạo mã VIP.", "warn");
+        return;
+      }
       let codeStr = document.getElementById("adminNewCodeInput").value.trim().toUpperCase();
       if (!codeStr) {
         generateRandomCodeInput();
         codeStr = document.getElementById("adminNewCodeInput").value.trim().toUpperCase();
+      }
+
+      if (!/^[A-Z0-9_-]{4,40}$/.test(codeStr)) {
+        showToast("Mã chỉ được gồm chữ in hoa, số, dấu gạch ngang hoặc gạch dưới (4–40 ký tự).", "warn");
+        return;
       }
 
       const rewardVal = document.getElementById("adminCodeRewardSelect").value;
@@ -1469,7 +1800,18 @@
       }
     };
 
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
     function subscribeAdminData() {
+      if (!currentUser || !currentUserIsAdmin) return;
       if (!unsubscribeAdminCodes) {
         const qCodes = query(collection(db, "vip_codes"), orderBy("createdAt", "desc"));
         unsubscribeAdminCodes = onSnapshot(qCodes, (snapshot) => {
@@ -1482,30 +1824,34 @@
           tbody.innerHTML = snapshot.docs
             .map((d) => {
               const item = d.data();
+              const safeCode = String(item.code || d.id).replace(/[^A-Za-z0-9_-]/g, "");
               const rewardText =
                 item.type === "vip_all"
                   ? `<span class="text-amber-300 font-bold">👑 VIP Toàn Bộ</span>`
                   : `<span class="text-emerald-400 font-bold">+${Number(item.amount || 0).toLocaleString("vi-VN")}đ</span>`;
 
               const statusBadge = item.used
-                ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10.5px]">Đã dùng (${item.usedByEmail || "user"})</span>`
+                ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10.5px]">Đã dùng (${escapeHtml(item.usedByEmail || "user")})</span>`
                 : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10.5px]">Chưa dùng (Sẵn sàng)</span>`;
 
               return `
                 <tr class="hover:bg-white/5">
                   <td class="py-2.5 px-3 font-mono font-bold text-cyan-300">
-                    ${item.code}
-                    <button onclick="copyCodeFromAdmin('${item.code}')" class="ml-1.5 text-slate-400 hover:text-white" title="Sao chép mã"><i class="fa-regular fa-copy"></i></button>
+                    ${escapeHtml(safeCode)}
+                    <button onclick="copyCodeFromAdmin('${safeCode}')" class="ml-1.5 text-slate-400 hover:text-white" title="Sao chép mã"><i class="fa-regular fa-copy"></i></button>
                   </td>
                   <td class="py-2.5 px-3">${rewardText}</td>
                   <td class="py-2.5 px-3">${statusBadge}</td>
                   <td class="py-2.5 px-3 text-right">
-                    <button onclick="deleteVipCodeAdmin('${item.code}')" class="text-rose-400 hover:text-rose-300 px-2 py-1" title="Xóa mã"><i class="fa-solid fa-trash"></i></button>
+                    <button onclick="deleteVipCodeAdmin('${safeCode}')" class="text-rose-400 hover:text-rose-300 px-2 py-1" title="Xóa mã"><i class="fa-solid fa-trash"></i></button>
                   </td>
                 </tr>
               `;
             })
             .join("");
+        }, (error) => {
+          console.error("Lỗi tải danh sách mã VIP:", error);
+          showToast("Không thể tải danh sách mã VIP. Hãy kiểm tra quyền Admin.", "warn");
         });
       }
 
@@ -1522,13 +1868,16 @@
               const o = d.data();
               return `
                 <tr class="hover:bg-white/5">
-                  <td class="py-2.5 px-3 font-medium text-cyan-300">${o.userEmail || "Khách vãng lai"}</td>
-                  <td class="py-2.5 px-3 text-white"><strong>${o.topic}</strong> • ${o.slideCount} (${o.deadline})</td>
-                  <td class="py-2.5 px-3 text-slate-300">${o.note || "-"}</td>
+                  <td class="py-2.5 px-3 font-medium text-cyan-300">${escapeHtml(o.userEmail || "Khách vãng lai")}</td>
+                  <td class="py-2.5 px-3 text-white"><strong>${escapeHtml(o.topic)}</strong> • ${escapeHtml(o.slideCount)} (${escapeHtml(o.deadline)})</td>
+                  <td class="py-2.5 px-3 text-slate-300">${escapeHtml(o.note || "-")}</td>
                 </tr>
               `;
             })
             .join("");
+        }, (error) => {
+          console.error("Lỗi tải đơn PPTX:", error);
+          showToast("Không thể tải đơn đặt slide. Hãy kiểm tra quyền Admin.", "warn");
         });
       }
     }
@@ -1558,8 +1907,17 @@
     };
 
     window.deleteVipCodeAdmin = async (code) => {
-      await deleteDoc(doc(db, "vip_codes", code));
-      showToast(`Đã xóa mã ${code}`);
+      if (!currentUser || !currentUserIsAdmin) {
+        showToast("Bạn không có quyền xóa mã VIP.", "warn");
+        return;
+      }
+      try {
+        await deleteDoc(doc(db, "vip_codes", code));
+        showToast(`Đã xóa mã ${code}`);
+      } catch (error) {
+        console.error("Lỗi xóa mã VIP:", error);
+        showToast("Không thể xóa mã VIP: " + error.message, "warn");
+      }
     };
 
     // =========================================================================
@@ -1585,7 +1943,7 @@
         return;
       }
 
-      const isGlobalVip = Boolean(currentUserProfile?.isVip);
+      const isGlobalVip = currentUserIsAdmin || Boolean(currentUserProfile?.isVip);
       const unlockedList = Array.isArray(currentUserProfile?.unlockedDocs) ? currentUserProfile.unlockedDocs : [];
 
       container.innerHTML = list
@@ -1867,6 +2225,9 @@
         toast.classList.add("translate-y-24", "opacity-0");
       }, 3400);
     }
+
+    // Áp dụng giao diện đã lưu cục bộ ngay cả khi chưa đăng nhập.
+    applyAccountTheme(readSavedTheme());
 
     // Khởi tạo giao diện ban đầu
     updateTpbankQrImages("");
