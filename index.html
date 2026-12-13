@@ -3069,7 +3069,50 @@
 
     // Áp dụng giao diện đã lưu cục bộ ngay cả khi chưa đăng nhập.
     applyAccountTheme(readSavedTheme());
-
+        // ===== Quản lý câu lệnh =====
+    let promptItems = PROMPTS_LIST.map(p => ({ ...p })), promptEditing = "";
+    const listPrompts = () => {
+      $("pList").innerHTML = promptItems.map(p => `<div class="flex gap-2 p-2 rounded-lg bg-white/5"><span class="flex-1">${escapeHtml(p.title)}</span><button class="b" onclick="editPrompt('${p.id}')">Sửa</button><button class="b" onclick="removePrompt('${p.id}')">Xóa</button></div>`).join("") || "Chưa có câu lệnh.";
+    };
+    $("adminSubTabDocs").insertAdjacentHTML("afterend", `<button id="adminSubTabPrompts" class="b b-ghost" onclick="switchAdminSubTab('prompts')">Câu lệnh</button>`);
+    $("adminDocsSection").insertAdjacentHTML("afterend", `<div id="adminPromptsSection" class="hidden space-y-2 text-xs text-white">
+      <input id="pTitle" class="inp w-full" placeholder="Tên câu lệnh">
+      <input id="pBanner" class="inp w-full" placeholder="Chữ lớn trên ảnh bìa">
+      <input id="pSub" class="inp w-full" placeholder="Mô tả ngắn">
+      <textarea id="pContent" rows="5" class="inp w-full" placeholder="Nội dung câu lệnh"></textarea>
+      <button class="b" onclick="savePrompt()">Lưu câu lệnh</button> <button class="b" onclick="editPrompt()">Làm trống ô</button>
+      <div id="pList" class="space-y-1"></div></div>`);
+    const switchOld = window.switchAdminSubTab;
+    window.switchAdminSubTab = (tab) => {
+      switchOld(tab);
+      const on = tab === "prompts";
+      $("adminPromptsSection").classList.toggle("hidden", !on);
+      $("adminSubTabPrompts").classList.toggle("b-ghost", !on);
+      if (on) listPrompts();
+    };
+    onSnapshot(doc(db, "settings", "prompts"), (d) => {
+      if (d.exists()) promptItems = d.data().items || [];
+      PROMPTS_LIST.splice(0, PROMPTS_LIST.length, ...promptItems.map(p => ({ ...p, title: escapeHtml(p.title), bannerTitle: escapeHtml(p.bannerTitle), subtitle: escapeHtml(p.subtitle), badgeText: escapeHtml(p.badgeText) })));
+      renderPromptsGrid(); listPrompts();
+    }, console.error);
+    const savePrompts = (items) => setDoc(doc(db, "settings", "prompts"), { items });
+    window.editPrompt = (id) => {
+      const p = promptItems.find(x => x.id === id) || {};
+      promptEditing = p.id || "";
+      $("pTitle").value = p.title || ""; $("pBanner").value = p.bannerTitle || "";
+      $("pSub").value = p.subtitle || ""; $("pContent").value = p.promptContent || "";
+    };
+    window.savePrompt = () => adminRun(async () => {
+      const title = $("pTitle").value.trim(), content = $("pContent").value.trim();
+      if (!title || !content) return showToast("Nhập tên và nội dung câu lệnh.", "warn");
+      const old = promptItems.find(x => x.id === promptEditing);
+      const item = { badgeType: "new", badgeText: "Mới ✨", thumbBg: "from-[#091338] via-[#172554] to-[#1e1b4b]", ...old, id: old?.id || "P" + Date.now(), title, bannerTitle: $("pBanner").value.trim() || title, subtitle: $("pSub").value.trim(), promptContent: content };
+      await savePrompts(old ? promptItems.map(x => x.id === old.id ? item : x) : [item, ...promptItems]);
+      editPrompt(); showToast("Đã lưu câu lệnh.");
+    });
+    window.removePrompt = (id) => adminRun(async () => {
+      if (confirm("Xóa câu lệnh này?")) await savePrompts(promptItems.filter(x => x.id !== id));
+    });
     // Khởi tạo giao diện ban đầu
     updateTpbankQrImages("");
     applyRoute();
