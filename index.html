@@ -187,6 +187,16 @@
     #accountSettingsBtn{display:none!important}
     .inp{background:#060818;border:1px solid #3730a3;border-radius:.75rem;padding:.5rem .75rem;color:#fff;font-size:12px}
     .b{background:#4f46e5;border-radius:.75rem;padding:.5rem .75rem;font-weight:700;color:#fff;font-size:12px}
+    .b:hover{filter:brightness(1.15)}
+    .b:disabled{opacity:.55;cursor:not-allowed}
+    .b-ghost{background:rgba(255,255,255,.09)}
+    .b-danger{background:rgba(225,29,72,.45)}
+    .inp:focus{outline:none;border-color:#22d3ee}
+    .clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .thumb-fallback{background:radial-gradient(circle at 25% 20%,rgba(34,211,238,.35),transparent 55%),radial-gradient(circle at 80% 85%,rgba(168,85,247,.45),transparent 60%),linear-gradient(135deg,#131c4b,#241752)}
+    .dropzone{border:2px dashed rgba(129,140,248,.45);border-radius:1rem;padding:1rem;text-align:center;background:rgba(6,8,24,.6);transition:.2s}
+    .dropzone.is-over{border-color:#22d3ee;background:rgba(34,211,238,.1)}
+    fieldset{min-width:0}
   </style>
 </head>
 <body class="starfield antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -254,7 +264,7 @@
           <input
             type="text"
             id="globalSearchInput"
-            oninput="handleGlobalSearch(this.value)"
+            data-search oninput="handleGlobalSearch(this.value, this)"
             placeholder="Tìm tài liệu, prompt..."
             class="w-full pl-3.5 pr-8 py-1.5 rounded-full bg-[#11173b]/90 border border-indigo-400/25 focus:border-cyan-400 focus:outline-none text-xs text-white placeholder-slate-400 transition"
           />
@@ -265,6 +275,7 @@
         <button id="userWalletBadge" onclick="openWalletModal()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs font-bold text-emerald-300 transition shrink-0">
           <i class="fa-solid fa-wallet text-[11px]"></i>
           <span id="headerBalanceText">0đ</span>
+          <span data-quote-badge title="Báo giá đang chờ bạn" class="hidden px-1.5 rounded-full bg-cyan-300 text-slate-950 text-[10px] font-extrabold"></span>
           <span id="headerVipTag" class="hidden ml-1 px-1.5 py-0.2 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold">VIP</span>
         </button>
 
@@ -298,7 +309,7 @@
       <div class="relative lg:hidden mb-2">
         <input
           type="text"
-          oninput="handleGlobalSearch(this.value)"
+          data-search oninput="handleGlobalSearch(this.value, this)"
           placeholder="Tìm kiếm tài liệu, prompt..."
           class="w-full pl-4 pr-9 py-2 rounded-full bg-[#11173b] border border-indigo-400/30 text-xs text-white"
         />
@@ -307,6 +318,7 @@
       <a href="#goc-on-tap" onclick="toggleMobileDrawer()" class="block px-3.5 py-2 rounded-xl text-sm text-slate-200 hover:bg-indigo-500/20">📚 Ôn Tập & Tài Liệu</a>
       <a href="#kho-ai-prompt" onclick="toggleMobileDrawer()" class="block px-3.5 py-2 rounded-xl text-sm text-slate-200 hover:bg-indigo-500/20">✨ Kho AI & Prompt PPTX</a>
       <a href="#dich-vu-thiet-ke" onclick="toggleMobileDrawer()" class="block px-3.5 py-2 rounded-xl text-sm text-slate-200 hover:bg-indigo-500/20">🎨 Dịch Vụ Thiết Kế & Nạp Tiền</a>
+      <button onclick="toggleMobileDrawer(); openMyOrders();" class="w-full text-left px-3.5 py-2 rounded-xl text-sm text-cyan-300 hover:bg-indigo-500/20">📦 Đơn PPTX của tôi <span data-quote-badge class="hidden ml-1 px-1.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold"></span></button>
       <button onclick="toggleMobileDrawer(); openContactModal();" class="w-full text-left px-3.5 py-2 rounded-xl text-sm text-cyan-300 hover:bg-indigo-500/20">💬 Liên hệ Admin (Zalo QR)</button>
       <button onclick="toggleMobileDrawer(); openWalletModal();" class="w-full text-left px-3.5 py-2 rounded-xl text-sm text-amber-300 bg-amber-500/10 font-semibold">🔑 Ví tiền & Nhập mã VIP</button>
     </div>
@@ -315,7 +327,8 @@
   <!-- =====================================================================
        CONTAINER CHÍNH TOÀN TRANG
   ====================================================================== -->
-  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 pt-5 pb-12 space-y-6">
+  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 pt-5 pb-12">
+    <div id="homeView" class="space-y-6">
 
     <!-- ===================================================================
          2. HERO BANNER VŨ TRỤ
@@ -425,24 +438,16 @@
               </div>
             </div>
 
-            <button onclick="toggleShowAllDocs()" id="viewAllDocsBtn" class="shrink-0 px-3.5 py-1.5 rounded-full bg-indigo-950/90 hover:bg-indigo-800/70 border border-indigo-400/30 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
+            <a href="#thu-vien" class="shrink-0 px-3.5 py-1.5 rounded-full bg-indigo-950/90 hover:bg-indigo-800/70 border border-indigo-400/30 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition">
               <span>Xem tất cả</span>
               <i class="fa-solid fa-arrow-right text-[10px]"></i>
-            </button>
+            </a>
           </div>
 
-          <!-- Tabs lọc môn học -->
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-4" id="subjectTabs">
-            <button onclick="filterSubject('Tất cả', this)" class="subject-tab active px-3.5 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shrink-0 transition">Tất cả</button>
-            <button onclick="filterSubject('Toán', this)" class="subject-tab px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#131b46] hover:bg-indigo-900/60 text-slate-300 border border-indigo-400/20 shrink-0 transition">Toán</button>
-            <button onclick="filterSubject('Lý', this)" class="subject-tab px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#131b46] hover:bg-indigo-900/60 text-slate-300 border border-indigo-400/20 shrink-0 transition">Lý</button>
-            <button onclick="filterSubject('Hóa', this)" class="subject-tab px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#131b46] hover:bg-indigo-900/60 text-slate-300 border border-indigo-400/20 shrink-0 transition">Hóa</button>
-            <button onclick="filterSubject('Văn', this)" class="subject-tab px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#131b46] hover:bg-indigo-900/60 text-slate-300 border border-indigo-400/20 shrink-0 transition">Văn</button>
-            <button onclick="filterSubject('Tin', this)" class="subject-tab px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#131b46] hover:bg-indigo-900/60 text-slate-300 border border-indigo-400/20 shrink-0 transition">Tin</button>
-            <button onclick="filterSubject('Khác', this)" class="subject-tab px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#131b46] hover:bg-indigo-900/60 text-slate-300 border border-indigo-400/20 shrink-0 transition">Khác</button>
-          </div>
-
-          <div id="docsContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <!-- Mục lớn (bấm để mở trang riêng) -->
+          <div id="homeCategories" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+          <!-- Kết quả khi tìm kiếm ở trang chủ -->
+          <div id="docsContainer" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
         </div>
       </div>
 
@@ -493,46 +498,36 @@
           </div>
 
           <form id="slideDesignForm" onsubmit="submitSlideRequest(event)" class="space-y-3.5">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-[11.5px] font-semibold text-slate-200 mb-1">Chủ đề yêu cầu <span class="text-rose-400">*</span></label>
-                <select id="reqTopic" required class="w-full px-3 py-2.5 rounded-xl bg-[#11173b] border border-indigo-400/25 focus:border-cyan-400 focus:outline-none text-xs text-slate-200">
-                  <option value="">Chọn chủ đề...</option>
-                  <option value="Thuyết trình học tập / Nhóm">Thuyết trình học tập</option>
-                  <option value="Nghiên cứu KHKT / Đồ án">Nghiên cứu KHKT</option>
-                  <option value="Báo cáo / Tổng kết">Báo cáo / Tổng kết</option>
-                  <option value="Sự kiện / Truyền thông">Sự kiện / Truyền thông</option>
-                </select>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="col-span-2">
+                <label for="reqTopic" class="block text-[11.5px] font-semibold text-slate-200 mb-1">Chủ đề <span class="text-rose-400">*</span></label>
+                <input id="reqTopic" list="reqTopicList" required minlength="3" maxlength="200" placeholder="VD: Biến đổi khí hậu (thuyết trình nhóm)" class="w-full px-3 py-2.5 rounded-xl bg-[#11173b] border border-indigo-400/25 focus:border-cyan-400 focus:outline-none text-xs text-white placeholder-slate-400">
+                <datalist id="reqTopicList">
+                  <option value="Thuyết trình học tập / Nhóm"></option>
+                  <option value="Nghiên cứu KHKT / Đồ án"></option>
+                  <option value="Báo cáo / Tổng kết"></option>
+                  <option value="Sự kiện / Truyền thông"></option>
+                </datalist>
               </div>
-
               <div>
-                <label class="block text-[11.5px] font-semibold text-slate-200 mb-1">Số lượng slide <span class="text-rose-400">*</span></label>
-                <select id="reqSlideCount" required class="w-full px-3 py-2.5 rounded-xl bg-[#11173b] border border-indigo-400/25 focus:border-cyan-400 focus:outline-none text-xs text-slate-200">
-                  <option value="">Chọn số lượng...</option>
-                  <option value="10 - 15 slide (Cơ bản)">10 - 15 slide</option>
-                  <option value="15 - 25 slide (Tiêu chuẩn)">15 - 25 slide</option>
-                  <option value="Trên 25 slide (Chuyên sâu)">Trên 25 slide</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-[11.5px] font-semibold text-slate-200 mb-1">Thời gian cần gấp</label>
-                <select id="reqDeadline" class="w-full px-3 py-2.5 rounded-xl bg-[#11173b] border border-indigo-400/25 focus:border-cyan-400 focus:outline-none text-xs text-slate-200">
-                  <option value="Thường (24h)">Thường (24h)</option>
-                  <option value="Gấp (12h)">Gấp (12h)</option>
-                  <option value="Siêu tốc (6h)">Siêu tốc (6h)</option>
-                </select>
+                <label for="reqSlideCount" class="block text-[11.5px] font-semibold text-slate-200 mb-1">Số slide <span class="text-rose-400">*</span></label>
+                <input id="reqSlideCount" type="number" required min="1" max="200" placeholder="15" class="w-full px-3 py-2.5 rounded-xl bg-[#11173b] border border-indigo-400/25 focus:border-cyan-400 focus:outline-none text-xs text-white placeholder-slate-400">
               </div>
             </div>
 
             <div>
-              <label class="block text-[11.5px] font-semibold text-slate-200 mb-1">Ghi chú thêm & Liên hệ (Zalo/SĐT)</label>
-              <input
-                type="text"
-                id="reqNote"
-                placeholder="VD: Thêm hiệu ứng Morph, SĐT Zalo của mình là 09xx..."
-                class="w-full px-3.5 py-2.5 rounded-xl bg-[#11173b] border border-indigo-400/25 focus:border-cyan-400 focus:outline-none text-xs text-white placeholder-slate-400"
-              />
+              <label for="reqDeadline" class="block text-[11.5px] font-semibold text-slate-200 mb-1">Hạn cần <span class="text-rose-400">*</span></label>
+              <div class="flex flex-wrap gap-2">
+                <input id="reqDeadline" type="datetime-local" required style="color-scheme:dark" class="flex-1 min-w-[180px] px-3 py-2.5 rounded-xl bg-[#11173b] border border-indigo-400/25 focus:border-cyan-400 focus:outline-none text-xs text-white placeholder-slate-400">
+                <button type="button" class="b b-ghost" data-act="deadline-in" data-id="24">+24h</button>
+                <button type="button" class="b b-ghost" data-act="deadline-in" data-id="12">+12h</button>
+                <button type="button" class="b b-ghost" data-act="deadline-in" data-id="6">+6h</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="reqNote" class="block text-[11.5px] font-semibold text-slate-200 mb-1">Ghi chú thêm & Liên hệ (Zalo/SĐT)</label>
+              <textarea id="reqNote" rows="2" maxlength="1000" placeholder="VD: Thêm hiệu ứng Morph, SĐT Zalo của mình là 09xx..." class="w-full px-3 py-2.5 rounded-xl bg-[#11173b] border border-indigo-400/25 focus:border-cyan-400 focus:outline-none text-xs text-white placeholder-slate-400"></textarea>
             </div>
 
             <button type="submit" id="submitOrderBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-500 hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 transition">
@@ -540,6 +535,10 @@
               <span>Gửi yêu cầu ngay →</span>
             </button>
           </form>
+          <button type="button" onclick="openMyOrders()" class="mt-3 w-full py-2.5 rounded-xl bg-indigo-950/90 hover:bg-indigo-800/70 border border-indigo-400/35 text-xs font-bold text-cyan-200 flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-clipboard-list"></i><span>Đơn của tôi & báo giá</span>
+            <span data-quote-badge class="hidden px-1.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold"></span>
+          </button>
         </div>
       </div>
 
@@ -562,7 +561,7 @@
                 src=""
                 alt="Mã VietQR TPBank BACH THANH DO"
                 class="w-full h-full object-contain"
-                onerror="this.src='https://placehold.co/240x240/ffffff/4c1d95?text=TPBANK+10006510501'"
+                onerror="this.onerror=null; this.src='https://placehold.co/240x240/ffffff/4c1d95?text=TPBANK+10006510501'"
               />
             </div>
             <div class="mt-2 flex gap-1.5 w-full max-w-[146px]">
@@ -651,6 +650,30 @@
       </div>
 
     </section>
+    </div>
+
+    <!-- Trang thư viện riêng: mục lớn → mục nhỏ → tài liệu -->
+    <div id="libraryView" class="hidden">
+      <div class="bento-panel rounded-3xl p-5 sm:p-6 min-h-[60vh]">
+        <div class="flex flex-wrap items-center gap-3 mb-4">
+          <button type="button" data-act="lib-back" class="px-3.5 py-2 rounded-full bg-indigo-950/90 hover:bg-indigo-800/70 border border-indigo-400/30 text-xs font-semibold text-slate-100 flex items-center gap-2 transition">
+            <i class="fa-solid fa-arrow-left text-[10px]"></i><span id="libBackText">Về trang chủ</span>
+          </button>
+          <nav id="libCrumbs" class="text-xs text-slate-300 flex flex-wrap items-center"></nav>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+          <div>
+            <h2 id="libTitle" class="font-display font-extrabold text-2xl text-white">Thư viện tài liệu</h2>
+            <p id="libSubtitle" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+          <div class="relative sm:w-80">
+            <input id="libSearch" data-search type="search" oninput="handleGlobalSearch(this.value, this)" class="w-full pl-4 pr-9 py-2 rounded-full bg-[#11173b] border border-indigo-400/30 focus:border-cyan-400 focus:outline-none text-xs text-white placeholder-slate-400" />
+            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          </div>
+        </div>
+        <div id="libContent"></div>
+      </div>
+    </div>
   </main>
 
   <!-- =====================================================================
@@ -658,7 +681,7 @@
   ====================================================================== -->
 
   <!-- MODAL 1: ĐĂNG NHẬP / ĐĂNG KÝ / ĐĂNG NHẬP GOOGLE (FIREBASE AUTH) -->
-  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+  <div id="authModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="bento-panel rounded-3xl max-w-md w-full p-6 relative shadow-2xl">
       <button onclick="closeModal('authModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center">
         <i class="fa-solid fa-xmark"></i>
@@ -801,6 +824,8 @@
         </div>
       </div>
 
+      <button type="button" onclick="closeModal('walletModal'); openMyOrders();" class="b w-full mb-4"><i class="fa-solid fa-clipboard-list mr-1"></i> Đơn PPTX của tôi <span data-quote-badge class="hidden ml-1 px-1.5 rounded-full bg-amber-400 text-slate-950 text-[10px]"></span></button>
+
       <!-- Khu vực nhập mã VIP / Mã nạp tiền dùng 1 lần -->
       <div class="p-4 rounded-2xl bg-[#0d1130]/90 border border-amber-400/35 mb-4">
         <div class="flex items-center justify-between mb-1.5">
@@ -841,7 +866,7 @@
 
   <!-- MODAL 3: BẢNG ĐIỀU KHIỂN ADMIN (TẠO MÃ VIP 1 LẦN & QUẢN LÝ ĐƠN SLIDE) -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-    <div class="bento-panel rounded-3xl max-w-3xl w-full p-6 relative shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div class="bento-panel rounded-3xl max-w-4xl w-full p-4 sm:p-6 relative shadow-2xl max-h-[92vh] overflow-y-auto">
       <button onclick="closeModal('adminModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center">
         <i class="fa-solid fa-xmark"></i>
       </button>
@@ -890,12 +915,12 @@
       </div>
 
       <!-- Tabs trong Admin: Danh sách Mã VIP & Đơn thiết kế Slide -->
-      <div class="flex gap-2 mb-3">
-        <button onclick="switchAdminSubTab('codes')" id="adminSubTabCodes" class="px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white">Danh sách Mã VIP</button>
-        <button onclick="switchAdminSubTab('orders')" id="adminSubTabOrders" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:text-white">Đơn đặt Slide PPTX</button>
-        <button onclick="switchAdminSubTab('tools')" id="adminSubTabTools" class="b">Tiện ích</button>
-        <button onclick="switchAdminSubTab('topups')" id="adminSubTabTopups" class="b">Duyệt nạp tiền</button>
-        <button onclick="switchAdminSubTab('docs')" id="adminSubTabDocs" class="b">Tài liệu</button>
+      <div class="flex flex-wrap gap-2 mb-3">
+        <button onclick="switchAdminSubTab('codes')" id="adminSubTabCodes" class="b">Danh sách Mã VIP</button>
+        <button onclick="switchAdminSubTab('orders')" id="adminSubTabOrders" class="b b-ghost">Đơn đặt Slide PPTX <span id="adminPendingCount" class="hidden ml-1 px-1.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold"></span></button>
+        <button onclick="switchAdminSubTab('tools')" id="adminSubTabTools" class="b b-ghost">Tiện ích</button>
+        <button onclick="switchAdminSubTab('topups')" id="adminSubTabTopups" class="b b-ghost">Duyệt nạp tiền</button>
+        <button onclick="switchAdminSubTab('docs')" id="adminSubTabDocs" class="b b-ghost">Tài liệu</button>
       </div>
 
       <!-- Bảng danh sách mã VIP -->
@@ -924,35 +949,92 @@
         <div id="admUsers" class="space-y-1"></div>
       </div>
       <div id="adminTopupsSection" class="hidden space-y-2 text-xs text-white"></div>
-      <div id="adminDocsSection" class="hidden space-y-2 text-xs text-white">
-        <input id="dTitle" class="inp w-full" placeholder="Tên tài liệu">
-        <input id="dSubject" list="dSubjects" class="inp w-full" placeholder="Chủ đề (chọn, hoặc gõ tên chủ đề mới)"><datalist id="dSubjects"></datalist>
-        <select id="dKind" class="inp w-full"><option value="free">Miễn phí</option><option value="vip">Dành cho VIP</option><option value="money">Mua bằng tiền</option></select>
-        <input id="dPrice" type="number" class="inp w-full" placeholder="Giá tiền (chỉ khi mua bằng tiền)">
-        <input id="dUrl" class="inp w-full" placeholder="Đường dẫn Google Drive">
-        <button class="b" onclick="saveDoc()">Lưu tài liệu</button> <button class="b" onclick="editDoc()">Làm trống ô</button>
-        <div id="dList" class="space-y-1"></div>
+      <div id="adminDocsSection" class="hidden space-y-4 text-xs text-white">
+        <details class="rounded-2xl border border-indigo-500/25 bg-[#090d26] p-3">
+          <summary class="cursor-pointer font-bold text-cyan-300">🗂️ Quản lý mục lớn / mục nhỏ</summary>
+          <div class="flex flex-wrap gap-2 my-3">
+            <input id="catName" maxlength="40" class="inp flex-1 min-w-[150px]" placeholder="Tên mục lớn mới">
+            <select id="catIcon" class="inp"><option value="fa-folder-open">📁 Thư mục</option><option value="fa-book">📘 Sách</option><option value="fa-square-root-variable">√ Toán</option><option value="fa-atom">⚛ Vật lý</option><option value="fa-flask">⚗ Hóa</option><option value="fa-dna">🧬 Sinh</option><option value="fa-feather-pointed">🪶 Văn</option><option value="fa-language">🔤 Ngoại ngữ</option><option value="fa-landmark">🏛 Sử</option><option value="fa-earth-asia">🌏 Địa</option><option value="fa-laptop-code">💻 Tin</option><option value="fa-file-powerpoint">📊 Thuyết trình</option></select>
+            <button type="button" class="b" data-act="cat-add">+ Thêm mục lớn</button>
+          </div>
+          <div id="catList" class="space-y-2"></div>
+        </details>
+
+        <div class="rounded-2xl border border-amber-400/35 bg-[#0d1233] p-3 sm:p-4">
+          <h4 id="dFormTitle" class="font-display font-bold text-sm text-amber-300 mb-3">➕ Thêm tài liệu</h4>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <fieldset id="dFields" class="md:col-span-8 space-y-2.5">
+              <div id="dDrop" class="dropzone">
+                <i class="fa-solid fa-cloud-arrow-up text-2xl text-cyan-300"></i>
+                <div class="my-1.5">Kéo thả tệp vào đây, hoặc <button type="button" class="b" data-act="pick-file">Chọn tệp từ máy</button></div>
+                <div class="text-[10.5px] text-slate-400">PDF, Word, PowerPoint, Excel, TXT, ZIP, RAR, 7Z · tối đa 50 MB</div>
+                <div id="dFileInfo" class="mt-1.5 text-cyan-200 break-all"></div>
+                <input id="dFile" type="file" class="hidden" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip,.rar,.7z">
+              </div>
+              <input id="dUrl" class="inp w-full" placeholder="Hoặc dán link tài liệu (Google Drive...) thay cho tệp">
+              <div class="grid grid-cols-2 gap-2">
+                <label>Mục lớn<select id="dCat" class="inp w-full mt-1"></select></label>
+                <label>Mục nhỏ<select id="dSub" class="inp w-full mt-1"></select></label>
+              </div>
+              <input id="dTitle" maxlength="200" class="inp w-full" placeholder="Tên tài liệu">
+              <textarea id="dDesc" rows="2" maxlength="1000" class="inp w-full" placeholder="Mô tả ngắn"></textarea>
+              <div class="flex flex-wrap gap-2">
+                <select id="dKind" class="inp flex-1"><option value="free">Miễn phí</option><option value="vip">Dành cho VIP</option><option value="money">Mua bằng số dư</option></select>
+                <input id="dPrice" type="number" min="1000" step="1000" class="inp flex-1 hidden" placeholder="Giá (đ)">
+              </div>
+              <div id="dImgDrop" class="dropzone !p-2.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <span>Ảnh minh họa: kéo thả hoặc</span>
+                  <button type="button" class="b" data-act="pick-image">Tải ảnh lên</button>
+                  <button type="button" class="b b-ghost" data-act="image-clear">Bỏ ảnh</button>
+                </div>
+                <input id="dImgUrl" class="inp w-full" placeholder="hoặc nhập đường dẫn ảnh https://...">
+                <input id="dImgFile" type="file" class="hidden" accept="image/jpeg,image/png,image/webp">
+              </div>
+            </fieldset>
+
+            <div class="md:col-span-4">
+              <div class="text-slate-400 mb-1.5">Xem trước</div>
+              <div id="dPreview" class="max-w-[260px] mx-auto"></div>
+            </div>
+          </div>
+
+          <div id="dError" class="hidden mt-3 p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200"></div>
+          <div id="dProgressBox" class="hidden mt-3">
+            <div class="flex justify-between items-center gap-2 mb-1"><span id="dProgressText"></span><button type="button" id="dCancelBtn" class="b b-danger" data-act="doc-cancel">Hủy</button></div>
+            <div class="h-2 rounded-full bg-white/10 overflow-hidden"><div id="dProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-purple-500 transition-all" style="width:0"></div></div>
+          </div>
+          <div class="flex gap-2 mt-3">
+            <button type="button" class="b flex-1" data-act="doc-save">Lưu tài liệu</button>
+            <button type="button" class="b b-ghost" data-act="doc-reset">Làm mới</button>
+          </div>
+        </div>
+
+        <input id="dListSearch" type="search" class="inp w-full" placeholder="Tìm trong danh sách tài liệu đã đăng">
+        <div id="dList" class="space-y-1.5"></div>
       </div>
-      <!-- Bảng danh sách đơn đặt Slide -->
-      <div id="adminOrdersSection" class="hidden overflow-x-auto rounded-2xl border border-indigo-500/25 bg-[#090d26]">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-indigo-950/80 text-slate-300 border-b border-indigo-500/25">
-            <tr>
-              <th class="py-2.5 px-3">Khách hàng</th>
-              <th class="py-2.5 px-3">Yêu cầu Slide</th>
-              <th class="py-2.5 px-3">Ghi chú</th>
-            </tr>
-          </thead>
-          <tbody id="adminOrdersTableBody" class="divide-y divide-indigo-500/15">
-            <tr><td colspan="3" class="py-6 text-center text-slate-400">Chưa có đơn đặt nào.</td></tr>
-          </tbody>
-        </table>
+      <!-- Danh sách đơn đặt Slide -->
+      <div id="adminOrdersSection" class="hidden space-y-3">
+        <div id="adminOrderFilters" class="flex flex-wrap gap-1.5"></div>
+        <div id="adminOrdersList" class="space-y-3"></div>
       </div>
     </div>
   </div>
 
+  <!-- MODAL: ĐƠN PPTX CỦA TÔI -->
+  <div id="ordersModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="bento-panel rounded-3xl max-w-2xl w-full p-5 sm:p-6 relative shadow-2xl max-h-[92vh] overflow-y-auto">
+      <button type="button" onclick="closeModal('ordersModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center" aria-label="Đóng">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <h3 class="font-display font-extrabold text-xl text-white pr-10">Đơn PPTX của tôi</h3>
+      <p class="text-xs text-slate-400 mt-1 mb-4">Xem báo giá, đồng ý hoặc từ chối, và nhận link sản phẩm tại đây.</p>
+      <div id="myOrdersList" class="space-y-3"></div>
+    </div>
+  </div>
+
   <!-- MODAL 4: LIÊN HỆ ADMIN (MÃ QR ZALO CỦA BẠN) -->
-  <div id="contactModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+  <div id="contactModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="bento-panel rounded-3xl max-w-sm w-full p-6 relative text-center shadow-2xl">
       <button onclick="closeModal('contactModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center">
         <i class="fa-solid fa-xmark"></i>
@@ -987,7 +1069,7 @@
   </div>
 
   <!-- MODAL 5: XÁC NHẬN MUA TÀI LIỆU BẰNG SỐ DƯ VÍ -->
-  <div id="buyDocModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+  <div id="buyDocModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="bento-panel-purple rounded-3xl max-w-sm w-full p-6 relative text-center shadow-2xl">
       <button onclick="closeModal('buyDocModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center">
         <i class="fa-solid fa-xmark"></i>
@@ -1009,7 +1091,7 @@
   </div>
 
   <!-- TOAST THÔNG BÁO NỔI -->
-  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-[70] transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
     <div class="px-4 py-3 rounded-2xl bg-[#0e153a] border border-cyan-400/50 shadow-[0_0_25px_rgba(34,211,238,0.3)] flex items-center gap-2.5 text-xs sm:text-sm text-white max-w-sm">
       <i id="toastIcon" class="fa-solid fa-circle-check text-cyan-400 text-base shrink-0"></i>
       <span id="toastText">Thông báo</span>
@@ -1042,12 +1124,15 @@
       addDoc,
       deleteDoc,
       onSnapshot,
-      runTransaction, getDocs, writeBatch,
+      getDocs, writeBatch,
       serverTimestamp,
-      arrayUnion,
       query,
       orderBy, where
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+    import {
+      getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
     // Cấu hình Firebase chính thức từ dự án zenusai của bạn
     const firebaseConfig = {
@@ -1060,10 +1145,16 @@
       measurementId: "G-QBY4M7YHXW"
     };
 
+    // Phải trùng với region trong functions/index.js
+    const FUNCTIONS_REGION = "asia-southeast1";
+
     // Khởi tạo Firebase
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const functions = getFunctions(app, FUNCTIONS_REGION);
+    const storage = getStorage(app);
+    storage.maxUploadRetryTime = 60000; // báo lỗi sau 1 phút thay vì treo rất lâu
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({
       prompt: "select_account"
@@ -1076,8 +1167,45 @@
       accountName: "BACH THANH DO"
     };
 
+    // Giới hạn tệp (phải khớp storage.rules)
+    const MAX_FILE_MB = 50;
+    const MAX_IMAGE_MB = 5;
+    const FILE_TYPES = {
+      pdf: "application/pdf",
+      doc: "application/msword",
+      docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      ppt: "application/vnd.ms-powerpoint",
+      pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      xls: "application/vnd.ms-excel",
+      xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      txt: "text/plain",
+      zip: "application/zip",
+      rar: "application/vnd.rar",
+      "7z": "application/x-7z-compressed"
+    };
+
+    // Danh mục mặc định, dùng đến khi admin chỉnh sửa (lưu ở settings/library)
+    const DEFAULT_SUBS = [{ id: "ly-thuyet", name: "Lý thuyết" }, { id: "de-thi", name: "Đề thi" }, { id: "bai-tap", name: "Bài tập" }];
+    const DEFAULT_CATEGORIES = [
+      { id: "toan", name: "Toán", icon: "fa-square-root-variable", subs: DEFAULT_SUBS },
+      { id: "ly", name: "Lý", icon: "fa-atom", subs: DEFAULT_SUBS },
+      { id: "hoa", name: "Hóa", icon: "fa-flask", subs: DEFAULT_SUBS },
+      { id: "van", name: "Văn", icon: "fa-feather-pointed", subs: DEFAULT_SUBS },
+      { id: "tin", name: "Tin", icon: "fa-laptop-code", subs: DEFAULT_SUBS },
+      { id: "khac", name: "Khác", icon: "fa-folder-open", subs: [{ id: "chung", name: "Chung" }] }
+    ];
+
+    const ORDER_STATUS = {
+      pending_quote: { label: "Chờ báo giá", icon: "fa-hourglass-half", cls: "bg-amber-500/20 text-amber-200 border-amber-400/40" },
+      quoted: { label: "Đã báo giá", icon: "fa-tag", cls: "bg-cyan-500/20 text-cyan-200 border-cyan-400/40" },
+      paid: { label: "Đã thanh toán / Đang thực hiện", icon: "fa-gears", cls: "bg-indigo-500/30 text-indigo-100 border-indigo-300/40" },
+      completed: { label: "Hoàn thành", icon: "fa-circle-check", cls: "bg-emerald-500/20 text-emerald-200 border-emerald-400/40" },
+      rejected: { label: "Đã từ chối báo giá", icon: "fa-circle-xmark", cls: "bg-rose-500/20 text-rose-200 border-rose-400/40" }
+    };
+
     // Dữ liệu Tài liệu ôn tập
     let DOCS_LIST = [];
+    let libraryConfig = null;
 
     // Dữ liệu Kho AI & Prompt PPTX
     const PROMPTS_LIST = [
@@ -1132,13 +1260,106 @@
     let unsubscribeAdminDoc = null;
     let unsubscribeAdminCodes = null;
     let unsubscribeAdminOrders = null;
+    let unsubscribeMyOrders = null;
     let unsubMine = null, unsubTop = null;
 
-    let activeSubject = "Tất cả";
     let searchKeyword = "";
-    let showAllDocs = false;
     let showAllPrompts = false;
     let authMode = "signin";
+    let myOrders = [], myOrdersError = "", myOrdersLoaded = false;
+    let adminOrders = [], adminOrderFilter = "all";
+
+    // =========================================================================
+    // TIỆN ÍCH CHUNG
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+    const vnd = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    const plain = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+    const slugify = (s) => plain(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "muc";
+
+    const toDate = (v) => !v ? null : v.toDate ? v.toDate() : v.seconds ? new Date(v.seconds * 1000) : new Date(v);
+    const fmtTime = (v) => {
+      const d = toDate(v);
+      return d && !isNaN(d) ? d.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }) : "";
+    };
+    const fmtSize = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : n ? Math.max(1, Math.round(n / 1024)) + " KB" : "";
+
+    const callServer = async (name, data) => (await httpsCallable(functions, name)(data)).data;
+
+    function errorText(e) {
+      const code = String(e?.code || "").replace(/^(functions|storage)\//, "");
+      const msg = String(e?.message || "");
+      if (["internal", "unavailable", "not-found", "deadline-exceeded"].includes(code) && (!msg || msg.toLowerCase().replace(/_/g, "-") === code)) {
+        return "Không gọi được máy chủ. Kiểm tra mạng, hoặc Cloud Functions chưa được triển khai.";
+      }
+      if (/Missing or insufficient permissions/i.test(msg)) return "Không có quyền thực hiện. Kiểm tra tài khoản và Firestore Rules.";
+      return msg || "Đã xảy ra lỗi.";
+    }
+
+    async function busy(button, label, task) {
+      if (button?.disabled) return;
+      const old = button?.innerHTML;
+      if (button) { button.disabled = true; button.textContent = label; }
+      try { return await task(); }
+      finally { if (button) { button.disabled = false; button.innerHTML = old; } }
+    }
+
+    function copyTextHelper(text) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+    }
+
+    function showToast(msg, type = "success") {
+      const toast = $("toastNotification");
+      const text = $("toastText");
+      const icon = $("toastIcon");
+
+      text.textContent = msg;
+      icon.className =
+        type === "success"
+          ? "fa-solid fa-circle-check text-cyan-400 text-base shrink-0"
+          : "fa-solid fa-circle-exclamation text-amber-400 text-base shrink-0";
+
+      toast.classList.remove("translate-y-24", "opacity-0");
+      clearTimeout(window.zenusToastTimer);
+      window.zenusToastTimer = setTimeout(() => {
+        toast.classList.add("translate-y-24", "opacity-0");
+      }, type === "success" ? 3400 : 5000);
+    }
+
+    window.openModal = (id) => {
+      const el = $(id);
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    };
+
+    window.closeModal = (id) => {
+      const el = $(id);
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    };
+
+    // Mọi nút có data-act đều đi qua đây (không nhét dữ liệu vào onclick).
+    const ACTIONS = {};
+    document.addEventListener("click", (event) => {
+      const el = event.target.closest("[data-act]");
+      if (el && !el.disabled) ACTIONS[el.dataset.act]?.(el.dataset.id, el);
+    });
 
     // =========================================================================
     // LẮNG NGHE FIREBASE AUTH + ĐỒNG BỘ HỒ SƠ + PHÂN QUYỀN ADMIN
@@ -1153,6 +1374,8 @@
         unsubscribeAdminOrders();
         unsubscribeAdminOrders = null;
       }
+      adminOrders = [];
+      $("adminOrdersList").innerHTML = "";
     }
 
     function isActiveAdminSnapshot(snapshot) {
@@ -1164,25 +1387,27 @@
     let pendingName = "", syncError = "";
     onAuthStateChanged(auth, async (user) => {
       currentUser = user; currentUserProfile = null; currentUserIsAdmin = false; syncError = "";
-      unsubscribeUserDoc?.(); unsubscribeAdminDoc?.();
-      unsubscribeUserDoc = unsubscribeAdminDoc = null;
+      unsubscribeUserDoc?.(); unsubscribeAdminDoc?.(); unsubscribeMyOrders?.();
+      unsubscribeUserDoc = unsubscribeAdminDoc = unsubscribeMyOrders = null;
+      myOrders = []; myOrdersError = ""; myOrdersLoaded = false;
       stopAdminDataListeners();
-      document.getElementById("drawerLogoutBtn").classList.toggle("hidden", !user);
+      $("drawerLogoutBtn").classList.toggle("hidden", !user);
       if (!user) {
-        ["settingsModal","walletModal","adminModal","buyDocModal"].forEach(id => closeModal(id));
-        document.getElementById("emailAuthForm").reset();
-        document.getElementById("pwBox").classList.add("hidden");
+        ["settingsModal","walletModal","adminModal","buyDocModal","ordersModal"].forEach(id => closeModal(id));
+        $("emailAuthForm").reset();
+        $("pwBox").classList.add("hidden");
         window.pendingTop = null; unsubMine?.(); unsubMine = null; $("myTopups").innerHTML = "";
-        updateLoggedOutUI(); renderDocsGrid(); return;
+        updateLoggedOutUI(); renderMyOrders(); renderAll(); return;
       }
       // Hiện trạng thái đã đăng nhập NGAY, kể cả khi Firestore bị lỗi (để luôn đăng xuất được)
       const name = pendingName || user.displayName || (user.email || "Học viên").split("@")[0];
       pendingName = "";
       currentUserProfile = { displayName: name, balance: 0, isVip: false, unlockedDocs: [], theme: readSavedTheme() };
-      const refresh = () => { updateLoggedInUI(); renderDocsGrid(); };
+      const refresh = () => { updateLoggedInUI(); renderAll(); renderMyOrders(); };
       const fail = (e) => { console.error(e); syncError = e.code || e.message; showToast("Lỗi Firestore: " + syncError + ". Kiểm tra Rules.", "warn"); };
       const same = () => auth.currentUser?.uid === user.uid;
       refresh();
+      watchMyOrders(user.uid);
       unsubscribeAdminDoc = onSnapshot(doc(db, "admins", user.uid), (snap) => {
         currentUserIsAdmin = isActiveAdminSnapshot(snap);
         if (!currentUserIsAdmin) { closeModal("adminModal"); stopAdminDataListeners(); }
@@ -1192,7 +1417,7 @@
         const ref = doc(db, "users", user.uid);
         const snap = await getDoc(ref);
         if (!same()) return;
-        if (!snap.exists()) await setDoc(ref, { email: user.email || "", displayName: name, avatarDataUrl: "", theme: "cosmic", balance: 0, isVip: false, unlockedDocs: [], createdAt: serverTimestamp() });
+        if (!snap.exists()) await setDoc(ref, { email: user.email || "", displayName: name.slice(0, 100), avatarDataUrl: "", theme: "cosmic", balance: 0, isVip: false, unlockedDocs: [], createdAt: serverTimestamp() });
         if (!same()) return;
         unsubscribeUserDoc?.();
         unsubscribeUserDoc = onSnapshot(ref, (d) => { if (d.exists() && same()) { currentUserProfile = d.data(); refresh(); } }, fail);
@@ -1209,12 +1434,12 @@
       const displayName = currentUserProfile.displayName || currentUser.displayName || "Tài khoản";
       const avatar = currentUserProfile.avatarDataUrl || currentUser.photoURL || "";
 
-      document.getElementById("authHeaderLabel").textContent = displayName;
-      document.getElementById("authHeaderIcon").className = avatar
+      $("authHeaderLabel").textContent = displayName;
+      $("authHeaderIcon").className = avatar
         ? "fa-solid fa-circle-user text-cyan-300 text-sm hidden"
         : "fa-solid fa-circle-user text-cyan-300 text-sm";
 
-      const headerAvatar = document.getElementById("authHeaderAvatar");
+      const headerAvatar = $("authHeaderAvatar");
       if (avatar) {
         headerAvatar.src = avatar;
         headerAvatar.classList.remove("hidden");
@@ -1223,51 +1448,51 @@
         headerAvatar.classList.add("hidden");
       }
 
-      const settingsButton = document.getElementById("accountSettingsBtn");
+      const settingsButton = $("accountSettingsBtn");
       settingsButton.classList.remove("hidden");
       settingsButton.classList.add("flex");
 
-      const walletBadge = document.getElementById("userWalletBadge");
+      const walletBadge = $("userWalletBadge");
       walletBadge.classList.remove("hidden");
       walletBadge.classList.add("flex");
-      document.getElementById("headerBalanceText").textContent = balance.toLocaleString("vi-VN") + "đ";
+      $("headerBalanceText").textContent = balance.toLocaleString("vi-VN") + "đ";
 
-      const vipTag = document.getElementById("headerVipTag");
+      const vipTag = $("headerVipTag");
       vipTag.classList.toggle("hidden", !isVip);
 
-      const adminBtn = document.getElementById("adminPanelBtn");
+      const adminBtn = $("adminPanelBtn");
       adminBtn.classList.toggle("hidden", !isAdmin);
       adminBtn.classList.toggle("flex", isAdmin);
 
-      document.getElementById("walletUserName").textContent = displayName;
-      document.getElementById("walletUserEmail").textContent = currentUser.email || "";
-      document.getElementById("walletModalBalance").textContent = balance.toLocaleString("vi-VN") + "đ";
-      document.getElementById("logoutFooterRow").classList.remove("hidden");
+      $("walletUserName").textContent = displayName;
+      $("walletUserEmail").textContent = currentUser.email || "";
+      $("walletModalBalance").textContent = balance.toLocaleString("vi-VN") + "đ";
+      $("logoutFooterRow").classList.remove("hidden");
 
       applyAccountTheme(currentUserProfile.theme || "cosmic");
       updateTpbankQrImages(currentUser.email);
     }
 
     function updateLoggedOutUI() {
-      document.getElementById("authHeaderLabel").textContent = "Đăng nhập";
-      document.getElementById("authHeaderIcon").className = "fa-solid fa-arrow-right text-xs";
-      const headerAvatar = document.getElementById("authHeaderAvatar");
+      $("authHeaderLabel").textContent = "Đăng nhập";
+      $("authHeaderIcon").className = "fa-solid fa-arrow-right text-xs";
+      const headerAvatar = $("authHeaderAvatar");
       headerAvatar.classList.add("hidden");
       headerAvatar.removeAttribute("src");
 
-      const settingsButton = document.getElementById("accountSettingsBtn");
+      const settingsButton = $("accountSettingsBtn");
       settingsButton.classList.add("hidden");
       settingsButton.classList.remove("flex");
 
-      document.getElementById("userWalletBadge").classList.add("hidden");
-      document.getElementById("userWalletBadge").classList.remove("flex");
-      document.getElementById("adminPanelBtn").classList.add("hidden");
-      document.getElementById("adminPanelBtn").classList.remove("flex");
+      $("userWalletBadge").classList.add("hidden");
+      $("userWalletBadge").classList.remove("flex");
+      $("adminPanelBtn").classList.add("hidden");
+      $("adminPanelBtn").classList.remove("flex");
 
-      document.getElementById("walletUserName").textContent = "Khách chưa đăng nhập";
-      document.getElementById("walletUserEmail").textContent = "Đăng nhập để lưu tiền & gói VIP";
-      document.getElementById("walletModalBalance").textContent = "0đ";
-      document.getElementById("logoutFooterRow").classList.add("hidden");
+      $("walletUserName").textContent = "Khách chưa đăng nhập";
+      $("walletUserEmail").textContent = "Đăng nhập để lưu tiền & gói VIP";
+      $("walletModalBalance").textContent = "0đ";
+      $("logoutFooterRow").classList.add("hidden");
 
       applyAccountTheme(readSavedTheme());
       updateTpbankQrImages("");
@@ -1290,6 +1515,9 @@
       try { localStorage.setItem("zenus-theme", safeTheme); } catch (_) {}
     }
 
+    // =========================================================================
+    // CÀI ĐẶT TÀI KHOẢN
+    // =========================================================================
     function makeDefaultAvatar(name) {
       const initial = String(name || "Z").trim().charAt(0).toUpperCase() || "Z";
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" rx="64" fill="#172554"/><text x="64" y="83" text-anchor="middle" font-size="58" font-family="Arial,sans-serif" fill="#67e8f9">${initial.replace(/[&<>"']/g, "")}</text></svg>`;
@@ -1297,19 +1525,20 @@
     }
 
     window.openSettingsModal = () => {
-      if (!currentUser || !currentUserProfile) {
-        showToast("Hãy đăng nhập trước khi mở cài đặt.", "warn");
-        return;
-      }
-      document.getElementById("settingsErrorBox").classList.add("hidden");
-      document.getElementById("settingsDisplayName").value =
-        currentUserProfile.displayName || currentUser.displayName || "";
-      document.getElementById("settingsEmail").value = currentUser.email || "";
-      document.getElementById("settingsTheme").value = currentUserProfile.theme || "cosmic";
-      document.getElementById("settingsAvatarPreview").src =
-        currentUserProfile.avatarDataUrl || currentUser.photoURL || makeDefaultAvatar(currentUserProfile.displayName);
-      document.getElementById("settingsAvatarFile").value = "";
+      if (!currentUser) return openModal("authModal");
+      if (!currentUserProfile) return showToast("Hãy đăng nhập trước khi mở cài đặt.", "warn");
+      const p = currentUserProfile, u = currentUser;
+      $("settingsErrorBox").classList.add("hidden");
+      $("settingsDisplayName").value = p.displayName || u.displayName || "";
+      $("settingsEmail").value = u.email || "";
+      $("settingsTheme").value = p.theme || "cosmic";
+      $("settingsAvatarPreview").src = p.avatarDataUrl || u.photoURL || makeDefaultAvatar(p.displayName);
+      $("settingsAvatarFile").value = "";
       openModal("settingsModal");
+      const how = u.providerData.map(x => x.providerId === "password" ? "Email/Mật khẩu" : "Google").join(", ");
+      $("accInfo").innerHTML = [["Tên", p.displayName], ["Email", u.email], ["Vai trò", currentUserIsAdmin ? "👑 Admin" : "Thành viên"], ["Gói", currentUserIsAdmin || p.isVip ? "VIP" : "Thường"], ["Số dư", vnd(p.balance)], ["Đăng nhập bằng", how], ["Ngày tạo", new Date(u.metadata.creationTime).toLocaleDateString("vi-VN")], ["UID", u.uid], ...(syncError ? [["⚠ Lỗi đồng bộ", syncError]] : [])]
+        .map(([k, v]) => `<div><span class="text-slate-400">${k}:</span> ${escapeHtml(v)}</div>`).join("");
+      $("pwCur").classList.toggle("hidden", !u.providerData.some(x => x.providerId === "password"));
     };
 
     async function compressAvatarImage(file) {
@@ -1350,12 +1579,12 @@
       event.preventDefault();
       if (!currentUser || !currentUserProfile) return;
 
-      const errorBox = document.getElementById("settingsErrorBox");
-      const saveButton = document.getElementById("saveSettingsBtn");
-      const displayName = document.getElementById("settingsDisplayName").value.trim();
-      const requestedTheme = document.getElementById("settingsTheme").value;
+      const errorBox = $("settingsErrorBox");
+      const saveButton = $("saveSettingsBtn");
+      const displayName = $("settingsDisplayName").value.trim();
+      const requestedTheme = $("settingsTheme").value;
       const theme = ["cosmic", "midnight", "aurora"].includes(requestedTheme) ? requestedTheme : "cosmic";
-      const file = document.getElementById("settingsAvatarFile").files[0];
+      const file = $("settingsAvatarFile").files[0];
 
       errorBox.classList.add("hidden");
       if (!displayName) {
@@ -1404,24 +1633,49 @@
         memo
       )}&accountName=${encodeURIComponent(BANK_CONFIG.accountName)}`;
 
-      document.getElementById("inlineVietQrImg").src = qrUrl;
-      document.getElementById("modalTpbankQrImg").src = qrUrl;
-      document.getElementById("transferMemoPreview").textContent = memo;
+      for (const id of ["inlineVietQrImg", "modalTpbankQrImg"]) {
+        if ($(id).getAttribute("src") !== qrUrl) $(id).src = qrUrl;
+      }
+      $("transferMemoPreview").textContent = memo;
     }
 
-    document.getElementById("settingsAvatarFile").addEventListener("change", async (event) => {
+    $("settingsAvatarFile").addEventListener("change", async (event) => {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const errorBox = document.getElementById("settingsErrorBox");
+      const errorBox = $("settingsErrorBox");
       errorBox.classList.add("hidden");
       try {
-        document.getElementById("settingsAvatarPreview").src = await compressAvatarImage(file);
+        $("settingsAvatarPreview").src = await compressAvatarImage(file);
       } catch (error) {
         errorBox.textContent = error.message || "Không thể xem trước ảnh.";
         errorBox.classList.remove("hidden");
         event.target.value = "";
       }
     });
+
+    window.changePassword = async () => {
+      const u = auth.currentUser, cur = $("pwCur").value, nw = $("pwNew").value;
+      if (!u) return;
+      if (nw.length < 6 || nw !== $("pwNew2").value) return showToast("Mật khẩu mới cần từ 6 ký tự và nhập lại phải khớp.", "warn");
+      try {
+        if (u.providerData.some(x => x.providerId === "password")) {
+          await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, cur));
+          await updatePassword(u, nw);
+        } else {
+          await reauthenticateWithPopup(u, googleProvider);
+          await linkWithCredential(u, EmailAuthProvider.credential(u.email, nw));
+        }
+        ["pwCur","pwNew","pwNew2"].forEach(i => $(i).value = "");
+        $("pwBox").classList.add("hidden");
+        showToast("Đã đổi mật khẩu.");
+      } catch (e) { showToast(e.code === "auth/invalid-credential" || e.code === "auth/wrong-password" ? "Mật khẩu hiện tại không đúng." : "Lỗi: " + e.code, "warn"); }
+    };
+    window.forgotPassword = async () => {
+      const email = $("authEmailInput").value.trim();
+      if (!email) return showToast("Nhập email trước đã.", "warn");
+      try { await sendPasswordResetEmail(auth, email); showToast("Nếu email đã đăng ký, thư đặt lại sẽ được gửi (xem cả Spam)."); }
+      catch (e) { showToast("Lỗi: " + e.code, "warn"); }
+    };
 
     // =========================================================================
     // ĐĂNG NHẬP GOOGLE & EMAIL/MẬT KHẨU
@@ -1436,11 +1690,11 @@
 
     window.switchAuthTab = (mode) => {
       authMode = mode;
-      const signInBtn = document.getElementById("tabSignInBtn");
-      const signUpBtn = document.getElementById("tabSignUpBtn");
-      const nameGroup = document.getElementById("signUpNameGroup");
-      const submitBtn = document.getElementById("emailAuthSubmitBtn");
-      document.getElementById("authErrorBox").classList.add("hidden");
+      const signInBtn = $("tabSignInBtn");
+      const signUpBtn = $("tabSignUpBtn");
+      const nameGroup = $("signUpNameGroup");
+      const submitBtn = $("emailAuthSubmitBtn");
+      $("authErrorBox").classList.add("hidden");
 
       if (mode === "signin") {
         signInBtn.className = "py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white transition";
@@ -1456,7 +1710,7 @@
     };
 
     window.loginWithGoogle = async () => {
-      const errBox = document.getElementById("authErrorBox");
+      const errBox = $("authErrorBox");
       errBox.classList.add("hidden");
       try {
         await signInWithPopup(auth, googleProvider);
@@ -1477,11 +1731,11 @@
 
     window.submitEmailAuth = async (e) => {
       e.preventDefault();
-      const email = document.getElementById("authEmailInput").value.trim();
-      const password = document.getElementById("authPassInput").value;
-      const displayName = document.getElementById("authDisplayName").value.trim();
-      const errBox = document.getElementById("authErrorBox");
-      const submitBtn = document.getElementById("emailAuthSubmitBtn");
+      const email = $("authEmailInput").value.trim();
+      const password = $("authPassInput").value;
+      const displayName = $("authDisplayName").value.trim();
+      const errBox = $("authErrorBox");
+      const submitBtn = $("emailAuthSubmitBtn");
 
       errBox.classList.add("hidden");
       submitBtn.disabled = true;
@@ -1496,9 +1750,7 @@
           closeModal("authModal");
           showToast("✅ Đăng ký thành công! Tài khoản đã lưu trên đám mây.");
         } else {
-          
-                      await signInWithEmailAndPassword(auth, email, password);
-          
+          await signInWithEmailAndPassword(auth, email, password);
           closeModal("authModal");
           showToast("👋 Chào mừng bạn quay trở lại ZENUS!");
         }
@@ -1519,8 +1771,10 @@
     };
 
     window.logoutFirebase = async () => {
+      if (docForm.saving) return showToast("Đang tải tệp lên, hãy đợi hoặc hủy trước khi đăng xuất.", "warn");
       try {
         await signOut(auth);
+        resetDocForm();
         closeModal("walletModal");
         closeModal("settingsModal");
         showToast("Đã đăng xuất tài khoản.");
@@ -1531,7 +1785,7 @@
     };
 
     // =========================================================================
-    // NHẬP MÃ VIP / NẠP TIỀN DÙNG 1 LẦN DUY NHẤT (FIRESTORE TRANSACTION)
+    // VÍ: MÃ VIP, YÊU CẦU NẠP TIỀN (số dư chỉ do máy chủ thay đổi)
     // =========================================================================
     window.redeemSingleUseCode = async () => {
       if (!currentUser) {
@@ -1541,346 +1795,294 @@
         return;
       }
 
-      const rawCode = document.getElementById("redeemCodeInput").value.trim().toUpperCase();
-      if (!rawCode) {
-        showToast("Vui lòng nhập mã kích hoạt!", "warn");
-        return;
-      }
+      const code = $("redeemCodeInput").value.trim().toUpperCase();
+      if (!code) return showToast("Vui lòng nhập mã kích hoạt!", "warn");
 
-      const btn = document.getElementById("redeemCodeBtn");
-      btn.disabled = true;
-      btn.textContent = "Đang kiểm tra...";
-
-      const codeRef = doc(db, "vip_codes", rawCode);
-      const userRef = doc(db, "users", currentUser.uid);
-
-      try {
-        const resultMessage = await runTransaction(db, async (transaction) => {
-          const codeSnap = await transaction.get(codeRef);
-          if (!codeSnap.exists()) {
-            throw new Error("Mã kích hoạt không tồn tại trên hệ thống!");
-          }
-
-          const codeData = codeSnap.data();
-          if (codeData.used === true) {
-            throw new Error("Mã này đã được sử dụng rồi! Mỗi mã chỉ dùng được 1 lần duy nhất.");
-          }
-
-          const userSnap = await transaction.get(userRef);
-          const userData = userSnap.exists() ? userSnap.data() : { balance: 0, isVip: false };
-
-          // Đánh dấu mã đã bị tiêu thụ vĩnh viễn
-          transaction.update(codeRef, {
-            used: true,
-            usedByUid: currentUser.uid,
-            usedByEmail: currentUser.email || "unknown",
-            usedAt: serverTimestamp()
-          });
-
-          if (codeData.type === "vip_all") {
-            transaction.update(userRef, { isVip: true, lastCode: rawCode });
-            return "👑 Kích hoạt thành công gói VIP toàn bộ tài liệu!";
-          } else {
-            const addAmount = Number(codeData.amount || 0);
-            const newBalance = Number(userData.balance || 0) + addAmount;
-            transaction.update(userRef, { balance: newBalance, lastCode: rawCode });
-            return `💰 Nạp thành công +${addAmount.toLocaleString("vi-VN")}đ vào ví!`;
-          }
-        });
-
-        document.getElementById("redeemCodeInput").value = "";
-        showToast(resultMessage);
-      } catch (err) {
-        showToast(err.message || "Không thể áp dụng mã này!", "warn");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Áp dụng mã";
-      }
-    };
-
-    // =========================================================================
-    // BẢNG QUẢN TRỊ ADMIN: TẠO MÃ 1 LẦN & XEM ĐƠN ĐẶT SLIDE
-    // =========================================================================
-    window.openAdminModal = () => {
-      if (!currentUser || !currentUserIsAdmin) {
-        showToast("Tài khoản này không có quyền quản trị.", "warn");
-        return;
-      }
-      openModal("adminModal");
-      subscribeAdminData();
-    };
-
-    window.generateRandomCodeInput = () => {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let rand = "ZENUS-";
-      for (let i = 0; i < 6; i++) {
-        rand += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      document.getElementById("adminNewCodeInput").value = rand;
-    };
-
-    window.adminCreateVipCode = async () => {
-      if (!currentUser || !currentUserIsAdmin) {
-        showToast("Bạn không có quyền tạo mã VIP.", "warn");
-        return;
-      }
-      let codeStr = document.getElementById("adminNewCodeInput").value.trim().toUpperCase();
-      if (!codeStr) {
-        generateRandomCodeInput();
-        codeStr = document.getElementById("adminNewCodeInput").value.trim().toUpperCase();
-      }
-
-      if (!/^[A-Z0-9_-]{4,40}$/.test(codeStr)) {
-        showToast("Mã chỉ được gồm chữ in hoa, số, dấu gạch ngang hoặc gạch dưới (4–40 ký tự).", "warn");
-        return;
-      }
-
-      const rewardVal = document.getElementById("adminCodeRewardSelect").value;
-      const [type, amountStr] = rewardVal.split(":");
-      const amount = Number(amountStr || 0);
-
-      const btn = document.getElementById("adminCreateCodeBtn");
-      btn.disabled = true;
-
-      try {
-        const codeRef = doc(db, "vip_codes", codeStr);
-        const existing = await getDoc(codeRef);
-        if (existing.exists()) {
-          showToast("Mã này đã tồn tại, hãy chọn tên mã khác!", "warn");
-          btn.disabled = false;
-          return;
+      await busy($("redeemCodeBtn"), "Đang kiểm tra...", async () => {
+        try {
+          const result = await callServer("redeemCode", { code });
+          $("redeemCodeInput").value = "";
+          showToast(result.message);
+        } catch (err) {
+          showToast(errorText(err), "warn");
         }
-
-        await setDoc(codeRef, {
-          code: codeStr,
-          type,
-          amount,
-          used: false,
-          usedByEmail: null,
-          usedAt: null,
-          createdAt: serverTimestamp()
-        });
-
-        document.getElementById("adminNewCodeInput").value = "";
-        copyTextHelper(codeStr);
-        showToast(`✅ Đã tạo & sao chép mã 1 lần: ${codeStr}`);
-      } catch (err) {
-        showToast("Lỗi tạo mã: " + err.message, "warn");
-      } finally {
-        btn.disabled = false;
-      }
+      });
     };
 
-    function escapeHtml(value) {
-      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[char]);
-    }
-
-    function subscribeAdminData() {
-      if (!currentUser || !currentUserIsAdmin) return;
-      if (!unsubscribeAdminCodes) {
-        const qCodes = query(collection(db, "vip_codes"), orderBy("createdAt", "desc"));
-        unsubscribeAdminCodes = onSnapshot(qCodes, (snapshot) => {
-          const tbody = document.getElementById("adminCodesTableBody");
-          if (snapshot.empty) {
-            tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Chưa có mã nào được tạo.</td></tr>`;
-            return;
-          }
-
-          tbody.innerHTML = snapshot.docs
-            .map((d) => {
-              const item = d.data();
-              const safeCode = String(item.code || d.id).replace(/[^A-Za-z0-9_-]/g, "");
-              const rewardText =
-                item.type === "vip_all"
-                  ? `<span class="text-amber-300 font-bold">👑 VIP Toàn Bộ</span>`
-                  : `<span class="text-emerald-400 font-bold">+${Number(item.amount || 0).toLocaleString("vi-VN")}đ</span>`;
-
-              const statusBadge = item.used
-                ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10.5px]">Đã dùng (${escapeHtml(item.usedByEmail || "user")})</span>`
-                : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10.5px]">Chưa dùng (Sẵn sàng)</span>`;
-
-              return `
-                <tr class="hover:bg-white/5">
-                  <td class="py-2.5 px-3 font-mono font-bold text-cyan-300">
-                    ${escapeHtml(safeCode)}
-                    <button onclick="copyCodeFromAdmin('${safeCode}')" class="ml-1.5 text-slate-400 hover:text-white" title="Sao chép mã"><i class="fa-regular fa-copy"></i></button>
-                  </td>
-                  <td class="py-2.5 px-3">${rewardText}</td>
-                  <td class="py-2.5 px-3">${statusBadge}</td>
-                  <td class="py-2.5 px-3 text-right">
-                    <button onclick="deleteVipCodeAdmin('${safeCode}')" class="text-rose-400 hover:text-rose-300 px-2 py-1" title="Xóa mã"><i class="fa-solid fa-trash"></i></button>
-                  </td>
-                </tr>
-              `;
-            })
-            .join("");
-        }, (error) => {
-          console.error("Lỗi tải danh sách mã VIP:", error);
-          showToast("Không thể tải danh sách mã VIP. Hãy kiểm tra quyền Admin.", "warn");
-        });
-      }
-
-      if (!unsubscribeAdminOrders) {
-        const qOrders = query(collection(db, "orders"), orderBy("createdAt", "desc"));
-        unsubscribeAdminOrders = onSnapshot(qOrders, (snapshot) => {
-          const tbody = document.getElementById("adminOrdersTableBody");
-          if (snapshot.empty) {
-            tbody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">Chưa có đơn đặt slide nào.</td></tr>`;
-            return;
-          }
-          tbody.innerHTML = snapshot.docs
-            .map((d) => {
-              const o = d.data();
-              return `
-                <tr class="hover:bg-white/5">
-                  <td class="py-2.5 px-3 font-medium text-cyan-300">${escapeHtml(o.userEmail || "Khách vãng lai")}</td>
-                  <td class="py-2.5 px-3 text-white"><strong>${escapeHtml(o.topic)}</strong> • ${escapeHtml(o.slideCount)} (${escapeHtml(o.deadline)})</td>
-                  <td class="py-2.5 px-3 text-slate-300">${escapeHtml(o.note || "-")}</td>
-                </tr>
-              `;
-            })
-            .join("");
-        }, (error) => {
-          console.error("Lỗi tải đơn PPTX:", error);
-          showToast("Không thể tải đơn đặt slide. Hãy kiểm tra quyền Admin.", "warn");
-        });
-      }
-    }
-
-    window.switchAdminSubTab = (tab) => {
-      const codesSec = document.getElementById("adminCodesSection");
-      const ordersSec = document.getElementById("adminOrdersSection");
-      const btnCodes = document.getElementById("adminSubTabCodes");
-      const btnOrders = document.getElementById("adminSubTabOrders");
-
-      if (tab === "codes") {
-        codesSec.classList.remove("hidden");
-        ordersSec.classList.add("hidden");
-        btnCodes.className = "px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white";
-        btnOrders.className = "px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:text-white";
-      } else {
-        ordersSec.classList.remove("hidden");
-        codesSec.classList.add("hidden");
-        btnOrders.className = "px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white";
-        btnCodes.className = "px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:text-white";
-      }
-    };
-
-    window.copyCodeFromAdmin = (code) => {
-      copyTextHelper(code);
-      showToast(`Đã sao chép mã: ${code}`);
-    };
-
-    window.deleteVipCodeAdmin = async (code) => {
-      if (!currentUser || !currentUserIsAdmin) {
-        showToast("Bạn không có quyền xóa mã VIP.", "warn");
-        return;
-      }
+    window.createTopup = async () => {
+      if (!currentUser) return openModal("authModal");
+      const amount = Math.round(Number($("topAmt").value));
+      if (!(amount >= 10000 && amount <= 5000000)) return showToast("Nạp từ 10.000đ đến 5.000.000đ.", "warn");
+      const tag = (currentUser.email || "KHACH").split("@")[0].replace(/[^a-zA-Z0-9]/g, "").slice(0, 8).toUpperCase();
+      const memo = `${tag} NAP${Math.floor(amount / 1000)}K ${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
       try {
-        await deleteDoc(doc(db, "vip_codes", code));
-        showToast(`Đã xóa mã ${code}`);
-      } catch (error) {
-        console.error("Lỗi xóa mã VIP:", error);
-        showToast("Không thể xóa mã VIP: " + error.message, "warn");
-      }
+        await addDoc(collection(db, "topups"), { uid: currentUser.uid, email: currentUser.email || "", amount, memo, status: "cho", createdAt: serverTimestamp() });
+        window.pendingTop = { memo, amount };
+        updateTpbankQrImages(currentUser.email);
+        showToast("Đã tạo yêu cầu. Hãy quét mã để chuyển khoản.");
+      } catch (e) { showToast("Lỗi tạo yêu cầu: " + errorText(e), "warn"); }
     };
 
+    const TOPUP_LABEL = { cho: "⏳ Chờ duyệt", duyet: "✅ Đã duyệt", huy: "❌ Đã hủy" };
+    const newest = (q) => q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+    window.openWalletModal = () => {
+      openModal("walletModal");
+      if (!currentUser) return;
+      unsubMine?.();
+      unsubMine = onSnapshot(query(collection(db, "topups"), where("uid", "==", currentUser.uid)), (q) => {
+        $("myTopups").innerHTML = newest(q).slice(0, 5).map(t => `<div>${vnd(t.amount)} · ${escapeHtml(t.memo)} · ${TOPUP_LABEL[t.status] || ""}</div>`).join("");
+      }, console.error);
+    };
+
+    // Mở ví và điền sẵn số tiền còn thiếu
+    function openTopupFor(missing) {
+      closeModal("buyDocModal");
+      closeModal("ordersModal");
+      if (missing > 0) $("topAmt").value = Math.min(5000000, Math.max(10000, Math.ceil(missing / 1000) * 1000));
+      openWalletModal();
+    }
+
     // =========================================================================
-    // HIỂN THỊ TÀI LIỆU & MUA BẰNG SỐ DƯ VÍ TRÊN FIRESTORE
+    // THƯ VIỆN: MỤC LỚN → MỤC NHỎ → TÀI LIỆU
     // =========================================================================
-    function renderDocsGrid() {
-      const box = document.getElementById("docsContainer");
-      const subjects = ["Tất cả", ...new Set(DOCS_LIST.map(d => d.subject))];
-      if (!subjects.includes(activeSubject)) activeSubject = "Tất cả";
-      document.getElementById("subjectTabs").innerHTML = subjects.map(x => `<button data-s="${escapeHtml(x)}" onclick="filterSubject(this.dataset.s)" class="px-3.5 py-1.5 rounded-full text-xs shrink-0 text-white ${x === activeSubject ? "bg-indigo-600 font-bold" : "bg-[#131b46]"}">${escapeHtml(x)}</button>`).join("");
-      let list = DOCS_LIST.filter(d => (activeSubject === "Tất cả" || d.subject === activeSubject) && (!searchKeyword || `${d.title} ${d.subject}`.toLowerCase().includes(searchKeyword)));
-      if (!showAllDocs && activeSubject === "Tất cả" && !searchKeyword) list = list.slice(0, 8);
+    function findCategory(cats, d) {
+      return cats.find(c => c.id === d.categoryId) || cats.find(c => c.name === d.subject) || cats.find(c => d.subject && c.id === slugify(d.subject));
+    }
+
+    function getCategories() {
+      const cats = (libraryConfig?.length ? libraryConfig : DEFAULT_CATEGORIES)
+        .map(c => ({ id: c.id, name: c.name, icon: c.icon || "fa-folder-open", subs: (c.subs || []).map(s => ({ ...s })) }));
+      // Tài liệu cũ chỉ có "chủ đề": tự tạo mục tương ứng để không tài liệu nào bị mất.
+      for (const d of DOCS_LIST) {
+        let cat = findCategory(cats, d);
+        if (!cat) {
+          const name = d.subject || "Khác";
+          cat = { id: d.categoryId || slugify(name), name, icon: "fa-folder-open", subs: [] };
+          cats.push(cat);
+        }
+        if (!cat.subs.some(s => s.id === d.subId) && !cat.subs.some(s => s.id === "chung")) {
+          cat.subs.push({ id: "chung", name: "Chung", virtual: true });
+        }
+      }
+      return cats;
+    }
+
+    const subIdOf = (d, cat) => cat.subs.some(s => s.id === d.subId) ? d.subId : "chung";
+
+    function docsIn(cats, catId, subId) {
+      return DOCS_LIST.filter(d => {
+        const cat = findCategory(cats, d);
+        return cat && (!catId || cat.id === catId) && (!subId || subIdOf(d, cat) === subId);
+      }).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0) || String(a.title).localeCompare(String(b.title), "vi"));
+    }
+
+    function matchesSearch(d, cats) {
+      if (!searchKeyword) return true;
+      const cat = findCategory(cats, d);
+      const sub = cat?.subs.find(s => s.id === subIdOf(d, cat));
+      return plain(`${d.title} ${d.description || ""} ${cat?.name || ""} ${sub?.name || ""}`).includes(plain(searchKeyword));
+    }
+
+    function thumbHtml(url, icon, badge = "") {
+      const safe = /^(https:|blob:)/.test(url || "") ? url : "";
+      return `<div class="thumb-fallback relative w-full rounded-xl overflow-hidden" style="aspect-ratio:16/10">
+        <div class="absolute inset-0 flex items-center justify-center text-3xl text-cyan-200/80"><i class="fa-solid ${escapeHtml(icon)}"></i></div>
+        ${safe ? `<img src="${escapeHtml(safe)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">` : ""}
+        ${badge ? `<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#060818]/85 border border-cyan-400/40 text-[10px] font-bold text-cyan-200">${badge}</span>` : ""}
+      </div>`;
+    }
+
+    const kindTag = (d) => d.kind === "free" ? "Miễn phí" : d.kind === "vip" ? "👑 VIP" : vnd(d.price);
+
+    function docCardHtml(d, cats, { preview = false } = {}) {
+      const cat = findCategory(cats, d);
+      const sub = cat?.subs.find(s => s.id === subIdOf(d, cat));
       const vip = currentUserIsAdmin || Boolean(currentUserProfile?.isVip);
       const mine = currentUserProfile?.unlockedDocs || [];
-      const cls = "mt-2 w-full py-1.5 rounded-lg text-xs font-bold text-center block bg-indigo-700 text-white";
-      box.innerHTML = list.map(d => {
-        const open = currentUserIsAdmin || d.kind === "free" || (d.kind === "vip" && vip) || mine.includes(d.id);
-        const tag = d.kind === "free" ? "Miễn phí" : d.kind === "vip" ? "👑 VIP" : Number(d.price).toLocaleString("vi-VN") + "đ";
-        const act = d.kind === "free" && d.url?.startsWith("https://") ? `<a class="${cls}" target="_blank" rel="noopener" href="${escapeHtml(d.url)}">Xem ngay</a>`
-          : open ? `<button class="${cls}" onclick="openVipDoc('${d.id}')">Xem ngay</button>`
-          : d.kind === "vip" ? `<button class="${cls}" onclick="openWalletModal()">Cần VIP</button>`
-          : `<button class="${cls}" onclick="openBuyDocModal('${d.id}')">Mua</button>`;
-        return `<div class="sub-card rounded-2xl p-3 flex flex-col justify-between"><div><div class="text-[10px] text-cyan-300">${escapeHtml(d.subject)} · ${tag}</div><h3 class="font-bold text-xs text-white mt-1">${escapeHtml(d.title)}</h3></div>${act}</div>`;
-      }).join("") || `<div class="col-span-full text-center py-8 text-xs text-slate-400">Chưa có tài liệu.</div>`;
+      const open = currentUserIsAdmin || d.kind === "free" || (d.kind === "vip" && vip) || mine.includes(d.id);
+      const cls = "w-full py-1.5 rounded-lg text-xs font-bold text-center block bg-indigo-700 hover:bg-indigo-600 text-white transition";
+      const id = escapeHtml(d.id);
+      let action;
+      if (preview) action = `<span class="${cls}">${d.kind === "free" ? "Xem ngay" : d.kind === "vip" ? "Cần VIP" : "Mua · " + vnd(d.price)}</span>`;
+      else if (d.kind === "free" && d.url?.startsWith("https://")) action = `<a class="${cls}" target="_blank" rel="noopener" href="${escapeHtml(d.url)}">Xem ngay</a>`;
+      else if (open && !currentUser) action = `<button class="${cls}" data-act="doc-open" data-id="${id}">Đăng nhập để tải</button>`;
+      else if (open) action = `<button class="${cls}" data-act="doc-open" data-id="${id}">${d.hasFile ? "Tải về" : "Xem ngay"}</button>`;
+      else if (d.kind === "vip") action = `<button class="${cls}" data-act="need-vip">Cần VIP</button>`;
+      else action = `<button class="${cls}" data-act="doc-buy" data-id="${id}">Mua · ${vnd(d.price)}</button>`;
+
+      const ext = String(d.fileName || "").split(".").length > 1 ? d.fileName.split(".").pop().toUpperCase() : "";
+      const meta = [cat?.name || d.subject, sub?.name, ext, fmtSize(d.fileSize)].filter(Boolean).join(" · ");
+      return `<article class="sub-card rounded-2xl p-2.5 flex flex-col gap-2 min-w-0">
+        ${thumbHtml(d.thumbUrl, cat?.icon || "fa-book", kindTag(d))}
+        <div class="flex-1 min-w-0">
+          <h3 class="font-bold text-xs text-white clamp-2 break-words">${escapeHtml(d.title || "Tên tài liệu")}</h3>
+          ${d.description ? `<p class="text-[11px] text-slate-400 mt-1 clamp-2 break-words">${escapeHtml(d.description)}</p>` : ""}
+          <div class="text-[10px] text-cyan-300 mt-1">${escapeHtml(meta)}</div>
+        </div>
+        ${action}
+      </article>`;
     }
 
-    window.openBuyDocModal = (docId) => {
-      if (!currentUser) {
-        openModal("authModal");
-        showToast("Hãy đăng nhập để mua hoặc mở khóa tài liệu VIP!", "warn");
+    function folderCardHtml(href, icon, name, detail) {
+      return `<a href="${href}" class="sub-card rounded-2xl p-3.5 flex flex-col items-start gap-2 min-w-0">
+        <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/25 to-purple-500/30 border border-cyan-400/30 flex items-center justify-center text-cyan-300 text-lg"><i class="fa-solid ${escapeHtml(icon)}"></i></span>
+        <span class="font-display font-bold text-sm text-white break-words">${escapeHtml(name)}</span>
+        <span class="text-[11px] text-slate-400">${escapeHtml(detail)}</span>
+      </a>`;
+    }
+
+    const libHash = (catId, subId) => "#thu-vien" + (catId ? "/" + encodeURIComponent(catId) : "") + (subId ? "/" + encodeURIComponent(subId) : "");
+    const emptyHtml = (text) => `<div class="col-span-full text-center py-8 text-xs text-slate-400">${escapeHtml(text)}</div>`;
+
+    function categoryCards(cats) {
+      return cats.map(c => folderCardHtml(libHash(c.id), c.icon, c.name, `${c.subs.length} mục nhỏ · ${docsIn(cats, c.id).length} tài liệu`)).join("");
+    }
+
+    function renderHome() {
+      const cats = getCategories();
+      const results = $("docsContainer");
+      $("homeCategories").classList.toggle("hidden", !!searchKeyword);
+      results.classList.toggle("hidden", !searchKeyword);
+      $("homeCategories").innerHTML = categoryCards(cats);
+      results.innerHTML = searchKeyword
+        ? docsIn(cats).filter(d => matchesSearch(d, cats)).map(d => docCardHtml(d, cats)).join("") || emptyHtml("Không tìm thấy tài liệu phù hợp.")
+        : "";
+    }
+
+    function parseRoute() {
+      const m = location.hash.match(/^#thu-vien(?:\/([^/]+))?(?:\/([^/]+))?$/);
+      if (!m) return null;
+      const decode = (s) => { try { return decodeURIComponent(s || ""); } catch (_) { return ""; } };
+      return { cat: decode(m[1]), sub: decode(m[2]) };
+    }
+
+    function renderLibrary() {
+      const route = parseRoute();
+      if (!route) return;
+      const cats = getCategories();
+      const cat = cats.find(c => c.id === route.cat);
+      const sub = cat?.subs.find(s => s.id === route.sub) || (cat && route.sub === "chung" ? { id: "chung", name: "Chung" } : null);
+
+      const crumbs = [`<a href="#thu-vien" class="hover:text-cyan-300">Tất cả mục lớn</a>`];
+      if (cat) crumbs.push(`<a href="${libHash(cat.id)}" class="hover:text-cyan-300">${escapeHtml(cat.name)}</a>`);
+      if (sub) crumbs.push(`<span class="text-cyan-300">${escapeHtml(sub.name)}</span>`);
+      $("libCrumbs").innerHTML = crumbs.join(`<i class="fa-solid fa-chevron-right text-[9px] mx-2 text-slate-500"></i>`);
+      $("libBackText").textContent = sub ? `Quay lại ${cat.name}` : cat ? "Quay lại mục lớn" : "Về trang chủ";
+      $("libTitle").textContent = sub ? sub.name : cat ? cat.name : "Thư viện tài liệu";
+      $("libSearch").placeholder = sub ? `Tìm trong ${sub.name}...` : cat ? `Tìm trong ${cat.name}...` : "Tìm trong toàn thư viện...";
+
+      const box = $("libContent");
+      const docGrid = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3";
+      if (route.cat && !cat) {
+        box.className = docGrid;
+        box.innerHTML = emptyHtml("Mục này không tồn tại hoặc đang được tải...");
+        $("libSubtitle").textContent = "";
         return;
       }
+      if (sub || searchKeyword) {
+        const list = docsIn(cats, cat?.id, sub?.id).filter(d => matchesSearch(d, cats));
+        box.className = docGrid;
+        box.innerHTML = list.map(d => docCardHtml(d, cats)).join("") || emptyHtml(searchKeyword ? "Không tìm thấy tài liệu phù hợp trong mục này." : "Mục này chưa có tài liệu.");
+        $("libSubtitle").textContent = `${list.length} tài liệu`;
+      } else if (cat) {
+        box.className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3";
+        box.innerHTML = cat.subs.map(s => folderCardHtml(libHash(cat.id, s.id), "fa-folder", s.name, `${docsIn(cats, cat.id, s.id).length} tài liệu`)).join("") || emptyHtml("Mục này chưa có mục nhỏ.");
+        $("libSubtitle").textContent = "Chọn một mục nhỏ để xem tài liệu";
+      } else {
+        box.className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3";
+        box.innerHTML = categoryCards(cats);
+        $("libSubtitle").textContent = "Chọn một mục lớn để bắt đầu";
+      }
+    }
 
-      const item = DOCS_LIST.find((d) => d.id === docId);
+    function renderAll() {
+      renderHome();
+      renderLibrary();
+    }
+
+    function syncSearchInputs(value, source) {
+      document.querySelectorAll("[data-search]").forEach(el => { if (el !== source) el.value = value; });
+    }
+
+    window.handleGlobalSearch = (val, source = document.activeElement) => {
+      searchKeyword = val.trim().toLowerCase();
+      syncSearchInputs(val, source);
+      renderAll();
+      renderPromptsGrid();
+    };
+
+    function applyRoute() {
+      const inLibrary = !!parseRoute();
+      $("homeView").classList.toggle("hidden", inLibrary);
+      $("libraryView").classList.toggle("hidden", !inLibrary);
+      searchKeyword = "";
+      syncSearchInputs("");
+      renderAll();
+      renderPromptsGrid();
+      if (inLibrary) window.scrollTo({ top: 0, behavior: "instant" });
+      else if (location.hash.length > 1) $(location.hash.slice(1))?.scrollIntoView();
+    }
+    window.addEventListener("hashchange", applyRoute);
+
+    ACTIONS["lib-back"] = () => {
+      const r = parseRoute();
+      location.hash = r?.sub ? libHash(r.cat) : r?.cat ? libHash() : "";
+    };
+    ACTIONS["need-vip"] = () => openWalletModal();
+
+    ACTIONS["doc-open"] = async (id) => {
+      if (!currentUser) {
+        openModal("authModal");
+        return showToast("Đăng nhập để tải tài liệu nhé!", "warn");
+      }
+      const w = window.open("", "_blank"); // mở trước để không bị chặn popup
+      try {
+        const { url } = await callServer("getDocumentAccess", { docId: id });
+        if (!url?.startsWith("https://")) throw new Error("Link tài liệu không hợp lệ.");
+        if (w) { w.opener = null; w.location = url; } else location.href = url;
+      } catch (e) {
+        w?.close();
+        showToast(errorText(e), "warn");
+      }
+    };
+
+    ACTIONS["doc-buy"] = (id) => {
+      if (!currentUser) {
+        openModal("authModal");
+        return showToast("Hãy đăng nhập để mua tài liệu!", "warn");
+      }
+      const item = DOCS_LIST.find((d) => d.id === id);
       if (!item) return;
 
-      const userBalance = Number(currentUserProfile?.balance || 0);
-      document.getElementById("buyDocTitleText").textContent = item.title;
-      document.getElementById("buyDocPriceText").textContent = item.price.toLocaleString("vi-VN") + "đ";
-      document.getElementById("buyDocUserBalanceText").textContent = userBalance.toLocaleString("vi-VN") + "đ";
-
-      const actionsDiv = document.getElementById("buyDocActions");
-      if (userBalance >= item.price) {
-        actionsDiv.innerHTML = `
-          <button onclick="confirmPurchaseDocWithBalance('${item.id}')" class="w-full py-2.5 rounded-xl btn-cyan-purple text-white font-bold text-xs">
-            Thanh toán ${item.price.toLocaleString("vi-VN")}đ từ ví & Mở ngay
-          </button>
-        `;
-      } else {
-        actionsDiv.innerHTML = `
-          <p class="text-[11px] text-rose-300 mb-2">Số dư ví chưa đủ. Bạn có thể nạp tiền qua TPBank hoặc nhập mã VIP!</p>
-          <button onclick="closeModal('buyDocModal'); openWalletModal();" class="w-full py-2.5 rounded-xl btn-cyan-purple text-white font-bold text-xs">
-            Nạp tiền / Nhập mã VIP ngay
-          </button>
-        `;
-      }
-
+      const balance = Number(currentUserProfile?.balance || 0);
+      $("buyDocTitleText").textContent = item.title;
+      $("buyDocPriceText").textContent = vnd(item.price);
+      $("buyDocUserBalanceText").textContent = vnd(balance);
+      $("buyDocActions").innerHTML = balance >= item.price
+        ? `<button data-act="buy-confirm" data-id="${escapeHtml(item.id)}" data-price="${Number(item.price)}" class="w-full py-2.5 rounded-xl btn-cyan-purple text-white font-bold text-xs">Thanh toán ${vnd(item.price)} từ ví</button>`
+        : `<p class="text-[11px] text-rose-300 mb-2">Số dư chưa đủ, còn thiếu ${vnd(item.price - balance)}. Hãy nạp tiền qua TPBank hoặc nhập mã.</p>
+           <button data-act="topup" data-id="${item.price - balance}" class="w-full py-2.5 rounded-xl btn-cyan-purple text-white font-bold text-xs">Nạp tiền / Nhập mã ngay</button>`;
       openModal("buyDocModal");
     };
+    ACTIONS["topup"] = (missing) => openTopupFor(Number(missing));
 
-    window.confirmPurchaseDocWithBalance = async (docId) => {
-      if (!currentUser) return;
-      const item = DOCS_LIST.find((d) => d.id === docId);
-      if (!item) return;
-
-      const userRef = doc(db, "users", currentUser.uid);
+    ACTIONS["buy-confirm"] = (id, button) => busy(button, "Đang thanh toán...", async () => {
       try {
-        await runTransaction(db, async (tx) => {
-          const snap = await tx.get(userRef);
-          if (!snap.exists()) throw new Error("Không tìm thấy hồ sơ người dùng.");
-          const data = snap.data();
-          const bal = Number(data.balance || 0);
-          if (bal < item.price) throw new Error("Số dư không đủ.");
-
-          tx.update(userRef, {
-            balance: bal - item.price,
-            unlockedDocs: arrayUnion(item.id)
-          });
-        });
-
+        await callServer("purchaseDocument", { docId: id, expectedPrice: Number(button.dataset.price) });
         closeModal("buyDocModal");
-        showToast(`🎉 Đã mở khóa "${item.title}"! Bấm Xem ngay để tải về.`);
-      } catch (err) {
-        showToast(err.message, "warn");
+        showToast("🎉 Đã mở khóa tài liệu! Bấm Tải về / Xem ngay.");
+      } catch (e) {
+        if (e.details?.reason === "insufficient_balance") openTopupFor(e.details.price - e.details.balance);
+        showToast(errorText(e), "warn");
       }
-    };
+    });
 
     // =========================================================================
-    // KHO AI & PROMPT + ĐẶT LÀM SLIDE LƯU FIRESTORE
+    // KHO AI & PROMPT
     // =========================================================================
     function renderPromptsGrid() {
-      const container = document.getElementById("promptsContainer");
+      const container = $("promptsContainer");
       let list = PROMPTS_LIST.filter((p) => {
         return (
           !searchKeyword ||
@@ -1926,65 +2128,9 @@
         .join("");
     }
 
-    window.submitSlideRequest = async (e) => {
-      e.preventDefault();
-      if (!currentUser) { openModal("authModal"); showToast("Đăng nhập để gửi đơn nhé!", "warn"); return; }
-      const topic = document.getElementById("reqTopic").value;
-      const slideCount = document.getElementById("reqSlideCount").value;
-      const deadline = document.getElementById("reqDeadline").value;
-      const note = document.getElementById("reqNote").value.trim();
-
-      const btn = document.getElementById("submitOrderBtn");
-      btn.disabled = true;
-
-      try {
-        await addDoc(collection(db, "orders"), {
-          userId: currentUser ? currentUser.uid : "guest",
-          userEmail: currentUser ? currentUser.email : "Khách chưa đăng nhập",
-          topic,
-          slideCount,
-          deadline,
-          note,
-          createdAt: serverTimestamp()
-        });
-
-        document.getElementById("slideDesignForm").reset();
-        showToast("✅ Đã gửi đơn lên hệ thống! Bạn có thể quét Zalo để duyệt nhanh.");
-        openModal("contactModal");
-      } catch (err) {
-        showToast("Lỗi gửi đơn: " + err.message, "warn");
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    // =========================================================================
-    // CÁC HÀM TIỆN ÍCH UI
-    // =========================================================================
-    window.filterSubject = (subject, btnEl) => {
-      activeSubject = subject;
-      document.querySelectorAll(".subject-tab").forEach((btn) => {
-        btn.className =
-          "subject-tab px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#131b46] hover:bg-indigo-900/60 text-slate-300 border border-indigo-400/20 shrink-0 transition";
-      });
-      if (btnEl) {
-        btnEl.className =
-          "subject-tab active px-3.5 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-md shrink-0 transition";
-      }
-      renderDocsGrid();
-    };
-
-    window.toggleShowAllDocs = () => {
-      showAllDocs = !showAllDocs;
-      document.getElementById("viewAllDocsBtn").innerHTML = showAllDocs
-        ? `<span>Thu gọn</span> <i class="fa-solid fa-arrow-up text-[10px]"></i>`
-        : `<span>Xem tất cả</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>`;
-      renderDocsGrid();
-    };
-
     window.toggleShowAllPrompts = () => {
       showAllPrompts = !showAllPrompts;
-      document.getElementById("viewAllPromptsBtn").innerHTML = showAllPrompts
+      $("viewAllPromptsBtn").innerHTML = showAllPrompts
         ? `<span>Thu gọn</span> <i class="fa-solid fa-arrow-up text-[10px]"></i>`
         : `<span>Xem tất cả</span> <i class="fa-solid fa-arrow-right text-[10px]"></i>`;
       renderPromptsGrid();
@@ -2003,113 +2149,392 @@
     };
 
     window.downloadQrImage = () => {
-      const qrSrc = document.getElementById("inlineVietQrImg").src;
+      const qrSrc = $("inlineVietQrImg").src;
       window.open(qrSrc, "_blank");
       showToast("Đã mở ảnh mã QR TPBank để bạn lưu về máy!");
     };
 
-    window.handleGlobalSearch = (val) => {
-      searchKeyword = val.trim().toLowerCase();
-      renderDocsGrid();
-      renderPromptsGrid();
-    };
-
     window.toggleMobileDrawer = () => {
-      document.getElementById("mobileDrawer").classList.toggle("hidden");
+      $("mobileDrawer").classList.toggle("hidden");
     };
 
-    window.openWalletModal = () => openModal("walletModal");
-    window.openContactModal = () => {
-      const w = window.open(ZALO, "_blank");
-      if (w) w.opener = null; else openModal("contactModal");
+    // =========================================================================
+    // ĐƠN LÀM PPTX: GỬI → BÁO GIÁ → ĐỒNG Ý/TỪ CHỐI → THỰC HIỆN → NHẬN LINK
+    // =========================================================================
+    const localInputTime = (date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    ACTIONS["deadline-in"] = (hours) => {
+      $("reqDeadline").value = localInputTime(new Date(Date.now() + Number(hours) * 3600000));
     };
 
-    window.openModal = (id) => {
-      const el = document.getElementById(id);
-      el.classList.remove("hidden");
-      el.classList.add("flex");
-    };
+    window.submitSlideRequest = async (e) => {
+      e.preventDefault();
+      if (!currentUser) { openModal("authModal"); showToast("Đăng nhập để gửi đơn nhé!", "warn"); return; }
+      const topic = $("reqTopic").value.trim();
+      const slideCount = Number($("reqSlideCount").value);
+      const due = new Date($("reqDeadline").value);
+      const note = $("reqNote").value.trim();
+      if (topic.length < 3) return showToast("Chủ đề cần ít nhất 3 ký tự.", "warn");
+      if (!Number.isInteger(slideCount) || slideCount < 1 || slideCount > 200) return showToast("Số slide từ 1 đến 200.", "warn");
+      if (isNaN(due) || due <= new Date()) return showToast("Hạn cần phải ở thời điểm trong tương lai.", "warn");
 
-    window.closeModal = (id) => {
-      const el = document.getElementById(id);
-      el.classList.add("hidden");
-      el.classList.remove("flex");
-    };
-
-    function copyTextHelper(text) {
-      const temp = document.createElement("textarea");
-      temp.value = text;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand("copy");
-      document.body.removeChild(temp);
-    }
-
-    function showToast(msg, type = "success") {
-      const toast = document.getElementById("toastNotification");
-      const text = document.getElementById("toastText");
-      const icon = document.getElementById("toastIcon");
-
-      text.textContent = msg;
-      icon.className =
-        type === "success"
-          ? "fa-solid fa-circle-check text-cyan-400 text-base shrink-0"
-          : "fa-solid fa-circle-exclamation text-amber-400 text-base shrink-0";
-
-      toast.classList.remove("translate-y-24", "opacity-0");
-      clearTimeout(window.zenusToastTimer);
-      window.zenusToastTimer = setTimeout(() => {
-        toast.classList.add("translate-y-24", "opacity-0");
-      }, 3400);
-    }
-
-    // ===== Zalo, tài khoản, tiện ích admin =====
-    const ZALO = "https://zaloapp.com/qr/p/1t6n4kl1etxm4";
-    const $ = (id) => document.getElementById(id);
-    const openSettingsBase = window.openSettingsModal;
-    window.openSettingsModal = () => {
-      if (!currentUser) return openModal("authModal");
-      openSettingsBase();
-      const p = currentUserProfile, u = currentUser;
-      const how = u.providerData.map(x => x.providerId === "password" ? "Email/Mật khẩu" : "Google").join(", ");
-      $("accInfo").innerHTML = [["Tên", p.displayName], ["Email", u.email], ["Vai trò", currentUserIsAdmin ? "👑 Admin" : "Thành viên"], ["Gói", currentUserIsAdmin || p.isVip ? "VIP" : "Thường"], ["Số dư", Number(p.balance || 0).toLocaleString("vi-VN") + "đ"], ["Đăng nhập bằng", how], ["Ngày tạo", new Date(u.metadata.creationTime).toLocaleDateString("vi-VN")], ["UID", u.uid], ...(syncError ? [["⚠ Lỗi đồng bộ", syncError]] : [])]
-        .map(([k, v]) => `<div><span class="text-slate-400">${k}:</span> ${escapeHtml(v)}</div>`).join("");
-      $("pwCur").classList.toggle("hidden", !u.providerData.some(x => x.providerId === "password"));
-    };
-    window.changePassword = async () => {
-      const u = auth.currentUser, cur = $("pwCur").value, nw = $("pwNew").value;
-      if (!u) return;
-      if (nw.length < 6 || nw !== $("pwNew2").value) return showToast("Mật khẩu mới cần từ 6 ký tự và nhập lại phải khớp.", "warn");
-      try {
-        if (u.providerData.some(x => x.providerId === "password")) {
-          await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, cur));
-          await updatePassword(u, nw);
-        } else {
-          await reauthenticateWithPopup(u, googleProvider);
-          await linkWithCredential(u, EmailAuthProvider.credential(u.email, nw));
+      await busy($("submitOrderBtn"), "Đang gửi...", async () => {
+        try {
+          await callServer("createOrder", { topic, slideCount, deadline: due.toISOString(), note });
+          $("slideDesignForm").reset();
+          showToast("✅ Đã gửi yêu cầu. Trạng thái: Chờ báo giá.");
+          openMyOrders();
+        } catch (err) {
+          showToast("Lỗi gửi đơn: " + errorText(err), "warn");
         }
-        ["pwCur","pwNew","pwNew2"].forEach(i => $(i).value = "");
-        $("pwBox").classList.add("hidden");
-        showToast("Đã đổi mật khẩu.");
-      } catch (e) { showToast(e.code === "auth/invalid-credential" || e.code === "auth/wrong-password" ? "Mật khẩu hiện tại không đúng." : "Lỗi: " + e.code, "warn"); }
+      });
     };
-    window.forgotPassword = async () => {
-      const email = $("authEmailInput").value.trim();
-      if (!email) return showToast("Nhập email trước đã.", "warn");
-      try { await sendPasswordResetEmail(auth, email); showToast("Nếu email đã đăng ký, thư đặt lại sẽ được gửi (xem cả Spam)."); }
-      catch (e) { showToast("Lỗi: " + e.code, "warn"); }
+
+    function watchMyOrders(uid) {
+      let previous = null;
+      unsubscribeMyOrders = onSnapshot(query(collection(db, "orders"), where("userId", "==", uid)), (q) => {
+        myOrders = newest(q);
+        myOrdersLoaded = true; myOrdersError = "";
+        const versions = new Map(myOrders.filter(o => o.status === "quoted").map(o => [o.id, o.quoteVersion]));
+        if (previous && [...versions].some(([id, v]) => previous.get(id) !== v)) showToast("📩 Bạn có báo giá mới trong mục Đơn của tôi.");
+        previous = versions;
+        renderMyOrders();
+      }, (e) => {
+        console.error(e);
+        myOrdersError = errorText(e); myOrdersLoaded = true;
+        renderMyOrders();
+      });
+    }
+
+    function historyHtml(o) {
+      const items = o.history?.length ? o.history : [{ at: o.createdAt, action: "Gửi yêu cầu", by: "user" }];
+      return `<details data-id="${escapeHtml(o.id)}" class="text-[11px] text-slate-300">
+        <summary class="cursor-pointer text-cyan-300 select-none">Lịch sử cập nhật (${items.length})</summary>
+        <ol class="mt-2 ml-1 border-l border-indigo-400/30 space-y-2">
+          ${[...items].reverse().map(h => `<li class="pl-3">
+            <div class="text-white font-semibold">${escapeHtml(h.action)}${h.price ? " · " + vnd(h.price) : ""}</div>
+            <div class="text-slate-400">${escapeHtml(fmtTime(h.at))} · ${h.by === "admin" ? "Admin" : "Khách"}</div>
+            ${h.note ? `<div class="break-words">“${escapeHtml(h.note)}”</div>` : ""}
+          </li>`).join("")}
+        </ol>
+      </details>`;
+    }
+
+    function orderCardHtml(o, admin) {
+      const status = ORDER_STATUS[o.status] ? o.status : "pending_quote";
+      const meta = ORDER_STATUS[status];
+      const id = escapeHtml(o.id);
+      const due = toDate(o.deadline);
+      const rows = [
+        ["Số slide", typeof o.slideCount === "number" ? `${o.slideCount} slide` : o.slideCount],
+        ["Hạn cần", due && !isNaN(due) ? fmtTime(due) : o.deadline],
+        ["Gửi lúc", fmtTime(o.createdAt)],
+        ["Cập nhật", fmtTime(o.updatedAt || o.createdAt)]
+      ];
+      const link = /^https:\/\/(drive|docs)\.google\.com\//.test(o.driveUrl || "") ? o.driveUrl : "";
+      let actions = "";
+
+      if (admin) {
+        if (o.userId === "guest") {
+          actions = `<p class="text-[11px] text-amber-200">Đơn cũ của khách chưa đăng nhập: không gửi báo giá trong web được, hãy liên hệ theo ghi chú.</p>`;
+        } else if (["pending_quote", "quoted", "rejected"].includes(status)) {
+          actions = `<div class="flex flex-wrap gap-2">
+            <input data-keep="price-${id}" type="number" min="1000" step="1000" class="inp w-32" placeholder="Giá (đ)" value="${status === "quoted" ? Number(o.quotedPrice) : ""}">
+            <input data-keep="msg-${id}" maxlength="500" class="inp flex-1 min-w-[140px]" placeholder="Lời nhắn kèm báo giá (không bắt buộc)">
+            <button class="b" data-act="order-quote" data-id="${id}">${status === "pending_quote" ? "Gửi báo giá" : "Gửi báo giá mới"}</button>
+          </div>`;
+        } else {
+          actions = `<div class="flex flex-wrap gap-2">
+            <input data-keep="link-${id}" class="inp flex-1 min-w-[180px]" placeholder="https://drive.google.com/..." value="${escapeHtml(o.driveUrl || "")}">
+            <button class="b" data-act="order-complete" data-id="${id}">${status === "paid" ? "Hoàn tất & gửi link" : "Cập nhật link"}</button>
+          </div>`;
+        }
+      } else {
+        const zalo = `<button class="b b-ghost" data-act="order-zalo"><i class="fa-solid fa-comments mr-1"></i>Trao đổi qua Zalo</button>`;
+        if (status === "pending_quote") {
+          actions = `<p class="text-[11px] text-slate-400">Admin sẽ gửi báo giá ngay tại đây.</p>${zalo}`;
+        } else if (status === "quoted") {
+          const balance = Number(currentUserProfile?.balance || 0);
+          const missing = Number(o.quotedPrice) - balance;
+          actions = `${missing > 0 ? `<p class="text-[11px] text-rose-300">Số dư ${vnd(balance)}, còn thiếu ${vnd(missing)} để thanh toán. <button class="underline text-amber-300 font-bold" data-act="topup" data-id="${missing}">Nạp tiền</button></p>` : `<p class="text-[11px] text-slate-400">Số dư ví: ${vnd(balance)}. Tiền chỉ bị trừ khi bạn bấm Đồng ý.</p>`}
+          <div class="flex flex-wrap gap-2">
+            ${zalo}
+            <button class="b !bg-emerald-600" data-act="order-accept" data-id="${id}" data-version="${Number(o.quoteVersion)}" data-price="${Number(o.quotedPrice)}">Đồng ý & thanh toán ${vnd(o.quotedPrice)}</button>
+            <button class="b b-danger" data-act="order-reject" data-id="${id}" data-version="${Number(o.quoteVersion)}">Từ chối</button>
+          </div>`;
+        } else if (status === "paid") {
+          actions = `<p class="text-[11px] text-slate-300">Admin đang thực hiện. Link sản phẩm sẽ hiện tại đây khi hoàn tất.</p>${zalo}`;
+        } else if (status === "completed") {
+          actions = `${link ? `<a class="b !bg-emerald-600 inline-block" target="_blank" rel="noopener" href="${escapeHtml(link)}"><i class="fa-brands fa-google-drive mr-1"></i>Mở sản phẩm trên Google Drive</a>` : ""} ${zalo}`;
+        } else {
+          actions = `<p class="text-[11px] text-slate-400">Bạn đã từ chối giá này. Trao đổi qua Zalo để admin gửi giá mới.</p>${zalo}`;
+        }
+      }
+
+      return `<div class="rounded-2xl p-3.5 bg-[#0b0f29] border border-indigo-400/25 space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-white break-words">${escapeHtml(o.topic)}</div>
+            ${admin ? `<div class="text-cyan-300 break-all">${escapeHtml([o.userName, o.userEmail].filter(Boolean).join(" · ") || "Khách vãng lai")}</div>` : ""}
+          </div>
+          <span class="px-2.5 py-1 rounded-full border text-[10.5px] font-bold ${meta.cls}"><i class="fa-solid ${meta.icon} mr-1"></i>${meta.label}</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+          ${rows.map(([k, v]) => `<div><div class="text-slate-400">${k}</div><div class="text-slate-100">${escapeHtml(v || "—")}</div></div>`).join("")}
+        </div>
+        ${o.note ? `<div class="text-slate-300 break-words"><span class="text-slate-400">Ghi chú:</span> ${escapeHtml(o.note)}</div>` : ""}
+        ${o.quotedPrice ? `<div class="rounded-xl p-2.5 bg-cyan-500/10 border border-cyan-400/25">
+          <div class="flex justify-between gap-2"><span class="text-slate-300">Giá báo</span><strong class="text-amber-300 text-sm">${vnd(o.quotedPrice)}</strong></div>
+          ${o.quoteMessage ? `<div class="text-slate-300 mt-1 break-words">${escapeHtml(o.quoteMessage)}</div>` : ""}
+          <div class="text-[10.5px] text-slate-400 mt-1">Báo lúc ${escapeHtml(fmtTime(o.quotedAt))}${o.paidAmount ? ` · Đã thanh toán ${vnd(o.paidAmount)} lúc ${escapeHtml(fmtTime(o.paidAt))}` : ""}</div>
+        </div>` : ""}
+        ${admin && link ? `<div class="break-all"><a class="text-emerald-300 underline" target="_blank" rel="noopener" href="${escapeHtml(link)}">${escapeHtml(link)}</a></div>` : ""}
+        ${actions}
+        ${historyHtml(o)}
+      </div>`;
+    }
+
+    // Vẽ lại danh sách mà không làm mất chữ đang gõ / mục đang mở
+    function renderKeeping(container, html) {
+      const typed = {};
+      container.querySelectorAll("[data-keep]").forEach(el => { if (el.value !== el.defaultValue) typed[el.dataset.keep] = el.value; });
+      const focused = container.contains(document.activeElement) ? document.activeElement.dataset.keep : "";
+      const opened = new Set([...container.querySelectorAll("details[open]")].map(d => d.dataset.id));
+      container.innerHTML = html;
+      container.querySelectorAll("[data-keep]").forEach(el => {
+        if (el.dataset.keep in typed) el.value = typed[el.dataset.keep];
+        if (el.dataset.keep === focused) el.focus();
+      });
+      container.querySelectorAll("details").forEach(d => { d.open = opened.has(d.dataset.id); });
+    }
+
+    function renderMyOrders() {
+      const waiting = myOrders.filter(o => o.status === "quoted").length;
+      document.querySelectorAll("[data-quote-badge]").forEach(el => {
+        el.textContent = waiting;
+        el.classList.toggle("hidden", !waiting);
+      });
+      renderKeeping($("myOrdersList"), myOrdersError
+        ? `<div class="text-xs text-rose-300 text-center py-6">Không tải được đơn: ${escapeHtml(myOrdersError)}</div>`
+        : !myOrdersLoaded ? `<div class="text-xs text-slate-400 text-center py-6">Đang tải...</div>`
+        : myOrders.map(o => orderCardHtml(o, false)).join("") || `<div class="text-xs text-slate-400 text-center py-6">Bạn chưa có đơn nào.</div>`);
+    }
+
+    window.openMyOrders = () => {
+      if (!currentUser) { openModal("authModal"); return showToast("Đăng nhập để xem đơn của bạn.", "warn"); }
+      renderMyOrders();
+      openModal("ordersModal");
     };
-    window.openVipDoc = (id) => {
-      const w = window.open("", "_blank");
-      getDoc(doc(db, "doc_links", id)).then(d => {
-        const url = d.data()?.url;
-        if (!url?.startsWith("https://")) throw new Error();
-        if (w) { w.opener = null; w.location = url; } else location.href = url;
-      }).catch(() => { w?.close(); showToast("Tài liệu chưa có link hoặc bạn chưa có quyền.", "warn"); });
-      return false;
+
+    ACTIONS["order-zalo"] = () => openContactModal();
+
+    async function respondToQuote(id, button, accept) {
+      await busy(button, "Đang xử lý...", async () => {
+        try {
+          const result = await callServer("respondQuote", { orderId: id, accept, quoteVersion: Number(button.dataset.version) });
+          showToast(!accept ? "Đã từ chối báo giá." : result.alreadyPaid ? "Đơn này đã được thanh toán trước đó, không trừ thêm." : "✅ Thanh toán thành công. Đơn đang được thực hiện.");
+        } catch (e) {
+          if (e.details?.reason === "insufficient_balance") openTopupFor(e.details.price - e.details.balance);
+          showToast(errorText(e), "warn");
+        }
+      });
+    }
+    ACTIONS["order-accept"] = (id, button) => {
+      if (confirm(`Đồng ý báo giá và trừ ${vnd(button.dataset.price)} từ số dư ví?`)) respondToQuote(id, button, true);
     };
+    ACTIONS["order-reject"] = (id, button) => {
+      if (confirm("Từ chối báo giá này?")) respondToQuote(id, button, false);
+    };
+
+    function renderAdminOrders() {
+      if (!currentUserIsAdmin) return;
+      const statusOf = (o) => ORDER_STATUS[o.status] ? o.status : "pending_quote";
+      const count = (s) => adminOrders.filter(o => statusOf(o) === s).length;
+      $("adminOrderFilters").innerHTML = [["all", "Tất cả", adminOrders.length], ...Object.entries(ORDER_STATUS).map(([k, v]) => [k, v.label, count(k)])]
+        .map(([k, label, n]) => `<button class="px-3 py-1 rounded-full text-[11px] ${k === adminOrderFilter ? "bg-indigo-600 text-white font-bold" : "bg-white/5 text-slate-300"}" data-act="order-filter" data-id="${k}">${label} (${n})</button>`).join("");
+      const list = adminOrders.filter(o => adminOrderFilter === "all" || statusOf(o) === adminOrderFilter);
+      renderKeeping($("adminOrdersList"), list.map(o => orderCardHtml(o, true)).join("") || `<div class="text-xs text-slate-400 text-center py-6">Không có đơn nào.</div>`);
+      const pending = count("pending_quote");
+      $("adminPendingCount").textContent = pending;
+      $("adminPendingCount").classList.toggle("hidden", !pending);
+    }
+    ACTIONS["order-filter"] = (status) => { adminOrderFilter = status; renderAdminOrders(); };
+
+    const keptValue = (key) => [...$("adminOrdersList").querySelectorAll("[data-keep]")].find(el => el.dataset.keep === key)?.value.trim() || "";
+
+    ACTIONS["order-quote"] = (id, button) => {
+      const price = Number(keptValue(`price-${id}`));
+      const message = keptValue(`msg-${id}`);
+      if (!Number.isInteger(price) || price < 1000) return showToast("Nhập giá từ 1.000đ (số nguyên).", "warn");
+      if (!confirm(`Gửi báo giá ${vnd(price)} cho khách?`)) return;
+      busy(button, "Đang gửi...", async () => {
+        try {
+          await callServer("sendQuote", { orderId: id, price, message });
+          const box = [...$("adminOrdersList").querySelectorAll("[data-keep]")].find(el => el.dataset.keep === `msg-${id}`);
+          if (box) box.value = "";
+          showToast("Đã gửi báo giá.");
+        } catch (e) { showToast(errorText(e), "warn"); }
+      });
+    };
+
+    ACTIONS["order-complete"] = (id, button) => {
+      const driveUrl = keptValue(`link-${id}`);
+      if (!/^https:\/\/(drive|docs)\.google\.com\//.test(driveUrl)) return showToast("Dán link Google Drive bắt đầu bằng https://drive.google.com/", "warn");
+      busy(button, "Đang lưu...", async () => {
+        try {
+          await callServer("completeOrder", { orderId: id, driveUrl });
+          showToast("Đã gửi link cho khách. Nhớ bật quyền xem cho link Drive nhé.");
+        } catch (e) { showToast(errorText(e), "warn"); }
+      });
+    };
+
+    // =========================================================================
+    // BẢNG QUẢN TRỊ ADMIN: MÃ 1 LẦN, ĐƠN, TIỆN ÍCH, NẠP TIỀN
+    // =========================================================================
+    window.openAdminModal = () => {
+      if (!currentUser || !currentUserIsAdmin) {
+        showToast("Tài khoản này không có quyền quản trị.", "warn");
+        return;
+      }
+      openModal("adminModal");
+      subscribeAdminData();
+      renderAdminDocs();
+    };
+
+    window.generateRandomCodeInput = () => {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const rand = "ZENUS-" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => chars[b % 32]).join("");
+      $("adminNewCodeInput").value = rand;
+    };
+
+    window.adminCreateVipCode = async () => {
+      if (!currentUser || !currentUserIsAdmin) {
+        showToast("Bạn không có quyền tạo mã VIP.", "warn");
+        return;
+      }
+      let codeStr = $("adminNewCodeInput").value.trim().toUpperCase();
+      if (!codeStr) {
+        generateRandomCodeInput();
+        codeStr = $("adminNewCodeInput").value.trim().toUpperCase();
+      }
+
+      if (!/^[A-Z0-9_-]{4,40}$/.test(codeStr)) {
+        showToast("Mã chỉ được gồm chữ in hoa, số, dấu gạch ngang hoặc gạch dưới (4–40 ký tự).", "warn");
+        return;
+      }
+
+      const rewardVal = $("adminCodeRewardSelect").value;
+      const [type, amountStr] = rewardVal.split(":");
+      const amount = Number(amountStr || 0);
+
+      const btn = $("adminCreateCodeBtn");
+      btn.disabled = true;
+
+      try {
+        const codeRef = doc(db, "vip_codes", codeStr);
+        const existing = await getDoc(codeRef);
+        if (existing.exists()) {
+          showToast("Mã này đã tồn tại, hãy chọn tên mã khác!", "warn");
+          return;
+        }
+
+        await setDoc(codeRef, {
+          code: codeStr,
+          type,
+          amount,
+          used: false,
+          usedByEmail: null,
+          usedAt: null,
+          createdAt: serverTimestamp()
+        });
+
+        $("adminNewCodeInput").value = "";
+        copyTextHelper(codeStr);
+        showToast(`✅ Đã tạo & sao chép mã 1 lần: ${codeStr}`);
+      } catch (err) {
+        showToast("Lỗi tạo mã: " + errorText(err), "warn");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function subscribeAdminData() {
+      if (!currentUser || !currentUserIsAdmin) return;
+      if (!unsubscribeAdminCodes) {
+        const qCodes = query(collection(db, "vip_codes"), orderBy("createdAt", "desc"));
+        unsubscribeAdminCodes = onSnapshot(qCodes, (snapshot) => {
+          const tbody = $("adminCodesTableBody");
+          if (snapshot.empty) {
+            tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Chưa có mã nào được tạo.</td></tr>`;
+            return;
+          }
+
+          tbody.innerHTML = snapshot.docs
+            .map((d) => {
+              const item = d.data();
+              const safeCode = String(item.code || d.id).replace(/[^A-Za-z0-9_-]/g, "");
+              const rewardText =
+                item.type === "vip_all"
+                  ? `<span class="text-amber-300 font-bold">👑 VIP Toàn Bộ</span>`
+                  : `<span class="text-emerald-400 font-bold">+${Number(item.amount || 0).toLocaleString("vi-VN")}đ</span>`;
+
+              const statusBadge = item.used
+                ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10.5px]">Đã dùng (${escapeHtml(item.usedByEmail || "user")})</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10.5px]">Chưa dùng (Sẵn sàng)</span>`;
+
+              return `
+                <tr class="hover:bg-white/5">
+                  <td class="py-2.5 px-3 font-mono font-bold text-cyan-300">
+                    ${escapeHtml(safeCode)}
+                    <button onclick="copyCodeFromAdmin('${safeCode}')" class="ml-1.5 text-slate-400 hover:text-white" title="Sao chép mã"><i class="fa-regular fa-copy"></i></button>
+                  </td>
+                  <td class="py-2.5 px-3">${rewardText}</td>
+                  <td class="py-2.5 px-3">${statusBadge}</td>
+                  <td class="py-2.5 px-3 text-right">
+                    <button onclick="deleteVipCodeAdmin('${safeCode}')" class="text-rose-400 hover:text-rose-300 px-2 py-1" title="Xóa mã"><i class="fa-solid fa-trash"></i></button>
+                  </td>
+                </tr>
+              `;
+            })
+            .join("");
+        }, (error) => {
+          console.error("Lỗi tải danh sách mã VIP:", error);
+          showToast("Không thể tải danh sách mã VIP. Hãy kiểm tra quyền Admin.", "warn");
+        });
+      }
+
+      if (!unsubscribeAdminOrders) {
+        const qOrders = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+        unsubscribeAdminOrders = onSnapshot(qOrders, (snapshot) => {
+          adminOrders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAdminOrders();
+        }, (error) => {
+          console.error("Lỗi tải đơn PPTX:", error);
+          showToast("Không thể tải đơn đặt slide. Hãy kiểm tra quyền Admin.", "warn");
+        });
+      }
+    }
+
+    window.copyCodeFromAdmin = (code) => {
+      copyTextHelper(code);
+      showToast(`Đã sao chép mã: ${code}`);
+    };
+
+    window.deleteVipCodeAdmin = async (code) => {
+      if (!currentUser || !currentUserIsAdmin) {
+        showToast("Bạn không có quyền xóa mã VIP.", "warn");
+        return;
+      }
+      try {
+        await deleteDoc(doc(db, "vip_codes", code));
+        showToast(`Đã xóa mã ${code}`);
+      } catch (error) {
+        console.error("Lỗi xóa mã VIP:", error);
+        showToast("Không thể xóa mã VIP: " + error.message, "warn");
+      }
+    };
+
     let admUsers = [];
-    const adminRun = async (fn) => { try { if (currentUserIsAdmin) await fn(); } catch (e) { showToast("Lỗi: " + e.message, "warn"); } };
+    const adminRun = async (fn) => { try { if (currentUserIsAdmin) await fn(); } catch (e) { showToast("Lỗi: " + errorText(e), "warn"); } };
     const loadAdminTools = () => adminRun(async () => {
       const [us, cs, os] = await Promise.all(["users","vip_codes","orders"].map(c => getDocs(collection(db, c))));
       admUsers = us.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -2119,10 +2544,20 @@
     window.renderAdmUsers = () => {
       const q = $("admSearch").value.toLowerCase();
       $("admUsers").innerHTML = admUsers.filter(x => `${x.email} ${x.displayName}`.toLowerCase().includes(q)).slice(0, 30)
-        .map(x => `<div class="flex justify-between gap-2 p-2 rounded-lg bg-white/5"><span class="break-all">${escapeHtml(x.displayName)} · ${escapeHtml(x.email)} · ${Number(x.balance || 0).toLocaleString("vi-VN")}đ</span><button class="b" onclick="adminMoney('${escapeHtml(x.id)}',1)">+ Tiền</button><button class="b" onclick="adminMoney('${escapeHtml(x.id)}',-1)">− Tiền</button><button class="b shrink-0" onclick="adminToggleVip('${escapeHtml(x.id)}')">${x.isVip ? "Gỡ VIP" : "Cấp VIP"}</button></div>`).join("");
+        .map(x => `<div class="flex flex-wrap justify-between gap-2 p-2 rounded-lg bg-white/5"><span class="break-all flex-1 min-w-[180px]">${escapeHtml(x.displayName)} · ${escapeHtml(x.email)} · ${vnd(x.balance)}</span><button class="b" onclick="adminMoney('${escapeHtml(x.id)}',1)">+ Tiền</button><button class="b" onclick="adminMoney('${escapeHtml(x.id)}',-1)">− Tiền</button><button class="b shrink-0" onclick="adminToggleVip('${escapeHtml(x.id)}')">${x.isVip ? "Gỡ VIP" : "Cấp VIP"}</button></div>`).join("");
     };
     window.adminToggleVip = (id) => adminRun(async () => {
       await updateDoc(doc(db, "users", id), { isVip: !admUsers.find(x => x.id === id).isVip });
+      await loadAdminTools();
+    });
+    window.adminMoney = (uid, sign) => adminRun(async () => {
+      const n = Math.round(Number($("admAmt").value));
+      if (!(n > 0)) return showToast("Nhập số tiền trước.", "warn");
+      if (!confirm(`${sign > 0 ? "Cộng" : "Trừ"} ${vnd(n)}?`)) return;
+      // requestId giúp máy chủ bỏ qua nếu cùng một lệnh bị gửi lại
+      const requestId = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("");
+      await callServer("adjustBalance", { uid, delta: sign * n, requestId });
+      showToast("Đã cập nhật số dư.");
       await loadAdminTools();
     });
     window.adminBatch = () => adminRun(async () => {
@@ -2144,33 +2579,481 @@
       copyTextHelper(list.join("\n"));
       showToast(`Đã copy ${list.length} mã.`);
     });
-    window.adminSaveLink = () => adminRun(async () => {
-      const url = $("admUrl").value.trim();
-      if (!url.startsWith("https://")) return showToast("Link phải bắt đầu bằng https://", "warn");
-      await setDoc(doc(db, "doc_links", $("admDoc").value), { url });
-      $("admUrl").value = ""; showToast("Đã lưu link.");
+
+    function watchTopups() {
+      if (unsubTop || !currentUserIsAdmin) return;
+      unsubTop = onSnapshot(collection(db, "topups"), (q) => {
+        $("adminTopupsSection").innerHTML = newest(q).sort((a, b) => (b.status === "cho") - (a.status === "cho")).slice(0, 50).map(t => `<div class="flex flex-wrap items-center gap-2 p-2 rounded-lg bg-white/5"><span class="flex-1 break-all">${escapeHtml(t.email)} yêu cầu nạp <b>${vnd(t.amount)}</b> · ${escapeHtml(t.memo)}</span>${t.status === "cho" ? `<button class="b" onclick="handleTopup('${t.id}',true)">Phê duyệt</button><button class="b" onclick="handleTopup('${t.id}',false)">Hủy</button>` : TOPUP_LABEL[t.status] || ""}</div>`).join("") || "Chưa có yêu cầu nạp tiền.";
+      }, (e) => showToast("Lỗi: " + e.code, "warn"));
+    }
+    window.handleTopup = (id, ok) => adminRun(async () => {
+      if (!confirm(ok ? "Bạn đã thấy tiền vào ngân hàng chưa? Duyệt?" : "Hủy yêu cầu này?")) return;
+      await callServer("reviewTopup", { topupId: id, approve: ok });
+      showToast(ok ? "Đã duyệt và cộng tiền." : "Đã hủy yêu cầu.");
     });
+
     window.switchAdminSubTab = (tab) => {
       for (const t of ["Codes","Orders","Tools","Topups","Docs"]) {
         const on = t.toLowerCase() === tab;
         $(`admin${t}Section`).classList.toggle("hidden", !on);
-        $("adminSubTab" + t).style.opacity = on ? 1 : .55;
+        $("adminSubTab" + t).classList.toggle("b-ghost", !on);
       }
+      if (tab === "orders") renderAdminOrders();
       if (tab === "tools") loadAdminTools();
       if (tab === "topups") watchTopups();
-      if (tab === "docs") renderAdmDocs();
+      if (tab === "docs") renderAdminDocs();
     };
 
-    // ===== Tài liệu, nạp tiền, liên hệ =====
-    const vnd = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
-    let zaloPhone = "", editingId = null;
-    window.filterSubject = (x) => { activeSubject = x; renderDocsGrid(); };
-    onSnapshot(collection(db, "docs"), (q) => { DOCS_LIST = q.docs.map(d => ({ ...d.data(), id: d.id })); renderDocsGrid(); renderAdmDocs(); }, console.error);
+    // =========================================================================
+    // QUẢN LÝ TÀI LIỆU (ADMIN) — quyền thật được chặn bởi Firestore/Storage Rules
+    // =========================================================================
+    const emptyDocForm = () => ({ editingId: null, file: null, image: null, imagePreview: "", removeImage: false, old: {}, createdAt: null, saving: false, task: null, loading: 0 });
+    let docForm = emptyDocForm();
+
+    const extOf = (name) => String(name).split(".").length > 1 ? String(name).split(".").pop().toLowerCase() : "";
+
+    function docFormError(message) {
+      $("dError").textContent = message || "";
+      $("dError").classList.toggle("hidden", !message);
+      if (message) $("dError").scrollIntoView({ block: "nearest" });
+    }
+
+    function chooseFile(file) {
+      if (!file || docForm.saving) return;
+      docFormError("");
+      const ext = extOf(file.name);
+      if (!FILE_TYPES[ext]) return docFormError(`Không nhận định dạng ".${ext || "?"}". Chỉ nhận: ${Object.keys(FILE_TYPES).join(", ")}.`);
+      if (!file.size) return docFormError("Tệp rỗng (0 byte).");
+      if (file.size > MAX_FILE_MB * 1048576) return docFormError(`Tệp nặng ${fmtSize(file.size)}, vượt giới hạn ${MAX_FILE_MB} MB.`);
+      docForm.file = file;
+      $("dUrl").value = "";
+      if (!$("dTitle").value.trim()) $("dTitle").value = file.name.replace(/\.[^.]+$/, "").slice(0, 200);
+      renderDocPreview();
+    }
+
+    // Thu nhỏ ảnh trước khi tải lên để web nhẹ
+    function shrinkImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Tệp ảnh bị hỏng hoặc không đọc được.")); };
+        img.onload = () => {
+          const scale = Math.min(1, 960 / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Trình duyệt không xử lý được ảnh.")), "image/webp", 0.84);
+        };
+        img.src = url;
+      });
+    }
+
+    async function chooseImage(file) {
+      if (!file || docForm.saving) return;
+      docFormError("");
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return docFormError("Ảnh minh họa chỉ nhận JPG, PNG hoặc WEBP.");
+      if (file.size > MAX_IMAGE_MB * 1048576) return docFormError(`Ảnh nặng ${fmtSize(file.size)}, vượt giới hạn ${MAX_IMAGE_MB} MB.`);
+      try {
+        const blob = await shrinkImage(file);
+        if (docForm.imagePreview) URL.revokeObjectURL(docForm.imagePreview);
+        docForm.image = blob;
+        docForm.imagePreview = URL.createObjectURL(blob);
+        docForm.removeImage = false;
+        $("dImgUrl").value = "";
+        renderDocPreview();
+      } catch (e) { docFormError(e.message); }
+    }
+
+    function formDocData(cats) {
+      const cat = cats.find(c => c.id === $("dCat").value) || cats[0];
+      const kind = $("dKind").value;
+      const file = docForm.file;
+      const typedUrl = $("dUrl").value.trim();
+      const imgUrl = $("dImgUrl").value.trim();
+      const keepOldFile = !file && !typedUrl && docForm.old.path;
+      return {
+        id: docForm.editingId || "preview",
+        title: $("dTitle").value.trim(),
+        description: $("dDesc").value.trim(),
+        categoryId: cat.id,
+        subId: $("dSub").value || "chung",
+        subject: cat.name,
+        kind,
+        price: kind === "money" ? Math.round(Number($("dPrice").value)) || 0 : 0,
+        thumbUrl: docForm.imagePreview || imgUrl || (docForm.removeImage ? "" : docForm.old.thumbUrl || ""),
+        fileName: file ? file.name : keepOldFile ? docForm.old.fileName || "" : "",
+        fileSize: file ? file.size : keepOldFile ? docForm.old.fileSize || 0 : 0
+      };
+    }
+
+    function renderDocPreview() {
+      if (!currentUserIsAdmin) return;
+      const cats = getCategories();
+      $("dPreview").innerHTML = docCardHtml(formDocData(cats), cats, { preview: true });
+      $("dPrice").classList.toggle("hidden", $("dKind").value !== "money");
+      const file = docForm.file;
+      $("dFileInfo").textContent = file
+        ? `Đã chọn: ${file.name} (${fmtSize(file.size)})${docForm.old.path ? " — sẽ thay tệp cũ" : ""}`
+        : docForm.old.path ? `Đang dùng: ${docForm.old.fileName} (${fmtSize(docForm.old.fileSize)}). Chọn tệp khác để thay.` : "Chưa chọn tệp.";
+      $("dFormTitle").textContent = docForm.editingId ? "✏️ Sửa tài liệu" : "➕ Thêm tài liệu";
+    }
+
+    function fillCategorySelects(catId, subId) {
+      const cats = getCategories();
+      const cat = cats.find(c => c.id === (catId ?? $("dCat").value)) || cats[0];
+      const wantedSub = subId ?? $("dSub").value;
+      $("dCat").innerHTML = cats.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+      $("dCat").value = cat.id;
+      const subs = cat.subs.some(s => s.id === "chung") ? cat.subs : [...cat.subs, { id: "chung", name: "Chung" }];
+      $("dSub").innerHTML = subs.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("");
+      $("dSub").value = subs.some(s => s.id === wantedSub) ? wantedSub : subs[0].id;
+    }
+
+    function resetDocForm() {
+      if (docForm.saving) return;
+      if (docForm.imagePreview) URL.revokeObjectURL(docForm.imagePreview);
+      const loading = docForm.loading + 1;
+      docForm = { ...emptyDocForm(), loading };
+      for (const id of ["dTitle", "dDesc", "dPrice", "dUrl", "dImgUrl", "dFile", "dImgFile"]) $(id).value = "";
+      $("dKind").value = "free";
+      docFormError("");
+      $("dProgressBox").classList.add("hidden");
+      if (currentUserIsAdmin) { fillCategorySelects(); renderDocPreview(); }
+    }
+
+    function renderAdminDocs() {
+      if (!currentUserIsAdmin) return;
+      const cats = getCategories();
+      fillCategorySelects();
+      renderDocPreview();
+
+      const q = plain($("dListSearch").value);
+      const list = docsIn(cats).filter(d => plain(`${d.title} ${d.subject}`).includes(q));
+      $("dList").innerHTML = list.map(d => {
+        const cat = findCategory(cats, d);
+        const sub = cat.subs.find(s => s.id === subIdOf(d, cat));
+        return `<div class="flex items-center gap-2 p-2 rounded-lg bg-white/5">
+          <div class="w-16 shrink-0">${thumbHtml(d.thumbUrl, cat.icon)}</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-bold break-words">${escapeHtml(d.title)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(cat.name)} › ${escapeHtml(sub?.name || "Chung")} · ${kindTag(d)}</div>
+          </div>
+          <button class="b" data-act="doc-edit" data-id="${escapeHtml(d.id)}">Sửa</button>
+          <button class="b b-danger" data-act="doc-delete" data-id="${escapeHtml(d.id)}">Xóa</button>
+        </div>`;
+      }).join("") || `<div class="text-center text-slate-400 py-4">Chưa có tài liệu.</div>`;
+
+      $("catList").innerHTML = cats.map(c => `<div class="p-2 rounded-lg bg-white/5 space-y-1.5">
+        <div class="flex items-center gap-2"><i class="fa-solid ${escapeHtml(c.icon)} text-cyan-300 w-4"></i><strong class="flex-1">${escapeHtml(c.name)}</strong>
+          <button class="b b-ghost" data-act="sub-add" data-id="${escapeHtml(c.id)}">+ Mục nhỏ</button>
+          <button class="b b-ghost" data-act="cat-rename" data-id="${escapeHtml(c.id)}">Đổi tên</button>
+          <button class="b b-danger" data-act="cat-delete" data-id="${escapeHtml(c.id)}">Xóa</button></div>
+        <div class="flex flex-wrap gap-1.5">${c.subs.filter(s => !s.virtual).map(s => `<span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#131b46] border border-indigo-400/25">${escapeHtml(s.name)}
+          <button title="Đổi tên" data-act="sub-rename" data-id="${escapeHtml(c.id)}" data-sub="${escapeHtml(s.id)}"><i class="fa-solid fa-pen text-[10px] text-cyan-300"></i></button>
+          <button title="Xóa" data-act="sub-delete" data-id="${escapeHtml(c.id)}" data-sub="${escapeHtml(s.id)}"><i class="fa-solid fa-xmark text-[11px] text-rose-300"></i></button></span>`).join("")}</div>
+      </div>`).join("");
+    }
+
+    // ----- Mục lớn / mục nhỏ -----
+    async function saveCategories(mutate) {
+      const cats = getCategories().map(c => ({ id: c.id, name: c.name, icon: c.icon, subs: c.subs.filter(s => !s.virtual).map(s => ({ id: s.id, name: s.name })) }));
+      const next = mutate(cats);
+      if (!next) return;
+      try {
+        await setDoc(doc(db, "settings", "library"), { categories: next });
+        showToast("Đã lưu danh mục.");
+      } catch (e) { showToast(errorText(e), "warn"); }
+    }
+
+    function askName(title, current = "") {
+      const name = (prompt(title, current) || "").trim();
+      if (name.length > 40) { showToast("Tên mục tối đa 40 ký tự.", "warn"); return ""; }
+      return name;
+    }
+
+    const uniqueId = (base, items) => {
+      let id = base, n = 2;
+      while (items.some(x => x.id === id)) id = `${base}-${n++}`;
+      return id;
+    };
+
+    ACTIONS["cat-add"] = () => saveCategories((cats) => {
+      const name = $("catName").value.trim();
+      if (!name) return showToast("Nhập tên mục lớn.", "warn");
+      if (cats.some(c => c.name.toLowerCase() === name.toLowerCase())) return showToast("Mục này đã có.", "warn");
+      $("catName").value = "";
+      return [...cats, { id: uniqueId(slugify(name), cats), name, icon: $("catIcon").value, subs: [] }];
+    });
+    ACTIONS["sub-add"] = (catId) => saveCategories((cats) => {
+      const cat = cats.find(c => c.id === catId);
+      const name = cat && askName(`Tên mục nhỏ mới trong "${cat.name}":`);
+      if (!name) return;
+      cat.subs.push({ id: uniqueId(slugify(name), cat.subs), name });
+      return cats;
+    });
+    ACTIONS["cat-rename"] = (catId) => saveCategories((cats) => {
+      const cat = cats.find(c => c.id === catId);
+      const name = cat && askName("Tên mới của mục lớn:", cat.name);
+      if (!name) return;
+      // Tài liệu cũ chỉ lưu tên chủ đề: gắn mã mục trước để không bị tách ra.
+      const legacy = DOCS_LIST.filter(d => !d.categoryId && findCategory(cats, d)?.id === catId);
+      if (legacy.length) {
+        const batch = writeBatch(db);
+        legacy.forEach(d => batch.update(doc(db, "docs", d.id), {
+          categoryId: catId, subId: "chung", description: d.description || "", thumbUrl: d.thumbUrl || "", url: d.url || "", price: Math.round(Number(d.price) || 0)
+        }));
+        batch.commit().catch(e => showToast(errorText(e), "warn"));
+      }
+      cat.name = name;
+      return cats;
+    });
+    ACTIONS["cat-delete"] = (catId) => saveCategories((cats) => {
+      if (docsIn(getCategories(), catId).length) return showToast("Mục còn tài liệu. Hãy chuyển hoặc xóa tài liệu trước.", "warn");
+      if (cats.length === 1) return showToast("Cần giữ ít nhất một mục lớn.", "warn");
+      if (!confirm("Xóa mục lớn này?")) return;
+      return cats.filter(c => c.id !== catId);
+    });
+    ACTIONS["sub-rename"] = (catId, button) => saveCategories((cats) => {
+      const sub = cats.find(c => c.id === catId)?.subs.find(s => s.id === button.dataset.sub);
+      const name = sub && askName("Tên mới của mục nhỏ:", sub.name);
+      if (!name) return;
+      sub.name = name;
+      return cats;
+    });
+    ACTIONS["sub-delete"] = (catId, button) => saveCategories((cats) => {
+      const subId = button.dataset.sub;
+      if (docsIn(getCategories(), catId, subId).length) return showToast("Mục nhỏ còn tài liệu. Hãy chuyển hoặc xóa trước.", "warn");
+      if (!confirm("Xóa mục nhỏ này?")) return;
+      const cat = cats.find(c => c.id === catId);
+      cat.subs = cat.subs.filter(s => s.id !== subId);
+      return cats;
+    });
+
+    // ----- Lưu / sửa / xóa tài liệu -----
+    function uploadWithProgress(path, blob, metadata, onBytes) {
+      return new Promise((resolve, reject) => {
+        const task = uploadBytesResumable(storageRef(storage, path), blob, metadata);
+        docForm.task = task;
+        task.on("state_changed", (s) => onBytes(s.bytesTransferred), reject, () => resolve(task.snapshot.ref));
+      });
+    }
+
+    const removeFile = (path) => path ? deleteObject(storageRef(storage, path)).catch(e => { if (e.code !== "storage/object-not-found") console.warn("Không xóa được", path, e); }) : null;
+
+    function uploadErrorText(e) {
+      const map = {
+        "storage/unauthorized": "Storage từ chối: tài khoản không phải admin, sai định dạng/dung lượng, hoặc Storage Rules chưa triển khai.",
+        "storage/canceled": "Đã hủy tải lên.",
+        "storage/quota-exceeded": "Đã hết hạn mức Storage của dự án.",
+        "storage/retry-limit-exceeded": "Mạng chậm hoặc mất kết nối, tải lên quá thời gian. Hãy thử lại.",
+        "storage/unknown": "Không tải lên được. Kiểm tra Storage đã bật trong Firebase Console chưa (cần gói Blaze).",
+        "storage/unauthenticated": "Phiên đăng nhập hết hạn, hãy đăng nhập lại.",
+        "permission-denied": "Firestore từ chối lưu: kiểm tra quyền admin và Firestore Rules."
+      };
+      return map[e?.code] || errorText(e);
+    }
+
+    async function saveDocument() {
+      if (!currentUserIsAdmin || docForm.saving) return;
+      docFormError("");
+      const cats = getCategories();
+      const data = formDocData(cats);
+      const typedUrl = $("dUrl").value.trim();
+      const imgUrl = $("dImgUrl").value.trim();
+      if (!data.title) return docFormError("Nhập tên tài liệu.");
+      if (data.kind === "money" && !(data.price >= 1000 && data.price <= 100000000)) return docFormError("Giá phải từ 1.000đ đến 100.000.000đ.");
+      if (!docForm.file && !typedUrl && !docForm.old.path && !docForm.old.url) return docFormError("Chọn tệp để tải lên, hoặc dán link tài liệu.");
+      if (typedUrl && !typedUrl.startsWith("https://")) return docFormError("Link tài liệu phải bắt đầu bằng https://");
+      if (imgUrl && !imgUrl.startsWith("https://")) return docFormError("Đường dẫn ảnh phải bắt đầu bằng https://");
+
+      const form = docForm;
+      const id = form.editingId || doc(collection(db, "docs")).id;
+      const uploaded = [];
+      const total = (form.file?.size || 0) + (form.image?.size || 0);
+      let done = 0;
+      const progress = (bytes) => {
+        const percent = total ? Math.min(100, Math.round((done + bytes) / total * 100)) : 100;
+        $("dProgressBar").style.width = percent + "%";
+        $("dProgressText").textContent = percent < 100 ? `Đang tải lên... ${percent}%` : "Đang lưu thông tin...";
+      };
+
+      form.saving = true;
+      $("dFields").disabled = true;
+      $("dCancelBtn").classList.toggle("hidden", !total);
+      $("dProgressBox").classList.remove("hidden");
+      progress(0);
+
+      try {
+        let link = form.old.path ? { path: form.old.path, fileName: form.old.fileName, fileSize: form.old.fileSize } : { url: form.old.url || "" };
+        let thumbUrl = form.removeImage ? "" : form.old.thumbUrl || "";
+        let thumbPath = form.removeImage ? "" : form.old.thumbPath || "";
+
+        if (form.file) {
+          const ext = extOf(form.file.name);
+          const safeName = `${slugify(form.file.name.slice(0, -(ext.length + 1)))}.${ext}`;
+          const path = `documents/${id}/${Date.now()}_${safeName}`;
+          await uploadWithProgress(path, form.file, {
+            contentType: FILE_TYPES[ext],
+            contentDisposition: `attachment; filename*=UTF-8''${encodeURIComponent(form.file.name)}`
+          }, progress);
+          uploaded.push(path);
+          done += form.file.size;
+          link = { path, fileName: form.file.name, fileSize: form.file.size };
+        } else if (typedUrl) {
+          link = { url: typedUrl };
+        }
+
+        if (form.image) {
+          const path = `thumbnails/${id}/${Date.now()}.${form.image.type.split("/")[1]}`;
+          const ref = await uploadWithProgress(path, form.image, { contentType: form.image.type, cacheControl: "public,max-age=31536000" }, progress);
+          uploaded.push(path);
+          done += form.image.size;
+          thumbUrl = await getDownloadURL(ref);
+          thumbPath = path;
+        } else if (imgUrl) {
+          thumbUrl = imgUrl;
+          thumbPath = "";
+        }
+
+        $("dCancelBtn").classList.add("hidden");
+        progress(0);
+        const batch = writeBatch(db);
+        batch.set(doc(db, "docs", id), {
+          title: data.title,
+          description: data.description,
+          categoryId: data.categoryId,
+          subId: data.subId,
+          subject: data.subject,
+          kind: data.kind,
+          price: data.price,
+          // Chỉ link của tài liệu MIỄN PHÍ mới được công khai
+          url: data.kind === "free" && link.url ? link.url : "",
+          thumbUrl,
+          thumbPath,
+          hasFile: !!link.path,
+          fileName: link.fileName || "",
+          fileSize: link.fileSize || 0,
+          createdAt: form.createdAt || serverTimestamp(),
+          updatedAt: serverTimestamp()
+        });
+        batch.set(doc(db, "doc_links", id), link);
+        await batch.commit();
+
+        // Lưu xong mới xóa tệp / ảnh cũ
+        if (form.old.path && form.old.path !== link.path) await removeFile(form.old.path);
+        if (form.old.thumbPath && form.old.thumbPath !== thumbPath) await removeFile(form.old.thumbPath);
+
+        form.saving = false;
+        resetDocForm();
+        showToast("✅ Đã lưu tài liệu.");
+      } catch (e) {
+        console.error(e);
+        await Promise.all(uploaded.map(removeFile));
+        docFormError("Chưa lưu được: " + uploadErrorText(e));
+        $("dProgressBox").classList.add("hidden");
+      } finally {
+        form.saving = false;
+        form.task = null;
+        $("dFields").disabled = false;
+      }
+    }
+
+    ACTIONS["doc-save"] = () => saveDocument();
+    ACTIONS["doc-reset"] = () => resetDocForm();
+    ACTIONS["doc-cancel"] = () => docForm.task?.cancel();
+    ACTIONS["pick-file"] = () => $("dFile").click();
+    ACTIONS["pick-image"] = () => $("dImgFile").click();
+    ACTIONS["image-clear"] = () => {
+      if (docForm.imagePreview) URL.revokeObjectURL(docForm.imagePreview);
+      docForm.image = null; docForm.imagePreview = ""; docForm.removeImage = true;
+      $("dImgUrl").value = ""; $("dImgFile").value = "";
+      renderDocPreview();
+    };
+
+    ACTIONS["doc-edit"] = (id) => adminRun(async () => {
+      if (docForm.saving) return showToast("Đang tải tệp lên, hãy đợi xong.", "warn");
+      const d = DOCS_LIST.find(x => x.id === id);
+      if (!d) return;
+      resetDocForm();
+      const ticket = docForm.loading;
+      const link = (await getDoc(doc(db, "doc_links", id))).data() || {};
+      if (ticket !== docForm.loading) return; // admin đã chuyển sang mục khác
+      const cats = getCategories();
+      const cat = findCategory(cats, d);
+      docForm.editingId = id;
+      docForm.createdAt = d.createdAt || null;
+      docForm.old = { path: link.path || "", url: link.url || d.url || "", fileName: link.fileName || "", fileSize: link.fileSize || 0, thumbUrl: d.thumbUrl || "", thumbPath: d.thumbPath || "" };
+      $("dTitle").value = d.title || "";
+      $("dDesc").value = d.description || "";
+      $("dKind").value = d.kind || "free";
+      $("dPrice").value = d.price || "";
+      $("dUrl").value = link.path ? "" : docForm.old.url;
+      fillCategorySelects(cat.id, subIdOf(d, cat));
+      renderDocPreview();
+      $("dFormTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    ACTIONS["doc-delete"] = (id, button) => {
+      if (docForm.saving) return showToast("Đang tải tệp lên, hãy đợi xong.", "warn");
+      const d = DOCS_LIST.find(x => x.id === id);
+      if (!d || !confirm(`Xóa "${d.title}"? Người đã mua sẽ không tải được nữa.`)) return;
+      busy(button, "Đang xóa...", () => adminRun(async () => {
+        const link = (await getDoc(doc(db, "doc_links", id))).data() || {};
+        const batch = writeBatch(db);
+        batch.delete(doc(db, "docs", id));
+        batch.delete(doc(db, "doc_links", id));
+        await batch.commit();
+        await Promise.all([removeFile(link.path), removeFile(d.thumbPath)]);
+        if (docForm.editingId === id) resetDocForm();
+        showToast("Đã xóa tài liệu.");
+      }));
+    };
+
+    // Kéo thả tệp
+    for (const [zoneId, handler] of [["dDrop", chooseFile], ["dImgDrop", chooseImage]]) {
+      const zone = $(zoneId);
+      zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("is-over"); });
+      zone.addEventListener("dragleave", (e) => { if (!zone.contains(e.relatedTarget)) zone.classList.remove("is-over"); });
+      zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zone.classList.remove("is-over");
+        if (e.dataTransfer.files.length > 1) showToast("Mỗi lần chỉ nhận 1 tệp, đang lấy tệp đầu tiên.", "warn");
+        handler(e.dataTransfer.files[0]);
+      });
+    }
+    // Thả nhầm ra ngoài vùng thì không để trình duyệt mở tệp và rời trang
+    window.addEventListener("dragover", (e) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); });
+    window.addEventListener("drop", (e) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); });
+    window.addEventListener("beforeunload", (e) => { if (docForm.saving) { e.preventDefault(); e.returnValue = ""; } });
+
+    $("dFile").addEventListener("change", (e) => chooseFile(e.target.files[0]));
+    $("dImgFile").addEventListener("change", (e) => chooseImage(e.target.files[0]));
+    $("dCat").addEventListener("change", () => { fillCategorySelects(); renderDocPreview(); });
+    for (const id of ["dSub", "dTitle", "dDesc", "dKind", "dPrice", "dUrl"]) $(id).addEventListener("input", renderDocPreview);
+    $("dImgUrl").addEventListener("input", () => {
+      if ($("dImgUrl").value.trim()) {
+        if (docForm.imagePreview) URL.revokeObjectURL(docForm.imagePreview);
+        docForm.image = null; docForm.imagePreview = ""; docForm.removeImage = false;
+        $("dImgFile").value = "";
+      }
+      renderDocPreview();
+    });
+    $("dListSearch").addEventListener("input", renderAdminDocs);
+
+    // =========================================================================
+    // DỮ LIỆU CÔNG KHAI, LIÊN HỆ ZALO, KHỞI TẠO
+    // =========================================================================
+    const ZALO = "https://zaloapp.com/qr/p/1t6n4kl1etxm4";
+    let zaloPhone = "";
+    onSnapshot(collection(db, "docs"), (q) => { DOCS_LIST = q.docs.map(d => ({ ...d.data(), id: d.id })); renderAll(); renderAdminDocs(); }, console.error);
+    onSnapshot(doc(db, "settings", "library"), (d) => { libraryConfig = d.data()?.categories || null; renderAll(); renderAdminDocs(); }, console.error);
     onSnapshot(doc(db, "settings", "lienhe"), (d) => {
       zaloPhone = String(d.data()?.zalo || "").replace(/\D/g, "");
-      $("zaloLink").href = "https://zalo.me/" + zaloPhone;
-      $("zaloLink").classList.toggle("hidden", !zaloPhone);
-      $("zaloLink").classList.toggle("block", !!zaloPhone);
+      $("zaloLink").href = zaloPhone ? "https://zalo.me/" + zaloPhone : ZALO;
+      $("zaloLink").classList.remove("hidden");
+      $("zaloLink").classList.add("block");
     }, console.error);
     window.openContactModal = () => {
       const w = zaloPhone && window.open("https://zalo.me/" + zaloPhone, "_blank");
@@ -2180,91 +3063,14 @@
       await setDoc(doc(db, "settings", "lienhe"), { zalo: $("admZalo").value.replace(/\D/g, "") });
       showToast("Đã lưu số Zalo.");
     });
-    window.createTopup = async () => {
-      if (!currentUser) return openModal("authModal");
-      const amount = Math.round(Number($("topAmt").value));
-      if (!(amount >= 10000 && amount <= 5000000)) return showToast("Nạp từ 10.000đ đến 5.000.000đ.", "warn");
-      const tag = (currentUser.email || "KHACH").split("@")[0].replace(/[^a-zA-Z0-9]/g, "").slice(0, 8).toUpperCase();
-      const memo = `${tag} NAP${Math.floor(amount / 1000)}K ${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-      try {
-        await addDoc(collection(db, "topups"), { uid: currentUser.uid, email: currentUser.email || "", amount, memo, status: "cho", createdAt: serverTimestamp() });
-        window.pendingTop = { memo, amount };
-        updateTpbankQrImages(currentUser.email);
-        showToast("Đã tạo yêu cầu. Hãy quét mã để chuyển khoản.");
-      } catch (e) { showToast("Lỗi tạo yêu cầu: " + e.code, "warn"); }
-    };
-    const label = { cho: "⏳ Chờ duyệt", duyet: "✅ Đã duyệt", huy: "❌ Đã hủy" };
-    const newest = (q) => q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-    window.openWalletModal = () => {
-      openModal("walletModal");
-      if (!currentUser) return;
-      unsubMine?.();
-      unsubMine = onSnapshot(query(collection(db, "topups"), where("uid", "==", currentUser.uid)), (q) => {
-        $("myTopups").innerHTML = newest(q).slice(0, 5).map(t => `<div>${vnd(t.amount)} · ${escapeHtml(t.memo)} · ${label[t.status]}</div>`).join("");
-      }, console.error);
-    };
-    function watchTopups() {
-      if (unsubTop || !currentUserIsAdmin) return;
-      unsubTop = onSnapshot(collection(db, "topups"), (q) => {
-        $("adminTopupsSection").innerHTML = newest(q).sort((a, b) => (b.status === "cho") - (a.status === "cho")).slice(0, 50).map(t => `<div class="flex flex-wrap items-center gap-2 p-2 rounded-lg bg-white/5"><span class="flex-1 break-all">${escapeHtml(t.email)} yêu cầu nạp <b>${vnd(t.amount)}</b> · ${escapeHtml(t.memo)}</span>${t.status === "cho" ? `<button class="b" onclick="handleTopup('${t.id}',true)">Phê duyệt</button><button class="b" onclick="handleTopup('${t.id}',false)">Hủy</button>` : label[t.status]}</div>`).join("") || "Chưa có yêu cầu nạp tiền.";
-      }, (e) => showToast("Lỗi: " + e.code, "warn"));
-    }
-    const changeBalance = async (tx, uid, delta) => {
-      const ref = doc(db, "users", uid), u = await tx.get(ref);
-      const balance = Number(u.data()?.balance || 0) + delta;
-      if (!u.exists() || balance < 0) throw new Error("Không đủ số dư hoặc không có tài khoản.");
-      tx.update(ref, { balance });
-    };
-    window.handleTopup = (id, ok) => adminRun(async () => {
-      if (!confirm(ok ? "Bạn đã thấy tiền vào ngân hàng chưa? Duyệt?" : "Hủy yêu cầu này?")) return;
-      await runTransaction(db, async (tx) => {
-        const ref = doc(db, "topups", id), t = (await tx.get(ref)).data();
-        if (t.status !== "cho") throw new Error("Yêu cầu đã được xử lý.");
-        if (ok) await changeBalance(tx, t.uid, t.amount);
-        tx.update(ref, { status: ok ? "duyet" : "huy" });
-      });
-    });
-    window.adminMoney = (uid, sign) => adminRun(async () => {
-      const n = Math.round(Number($("admAmt").value));
-      if (!(n > 0)) return showToast("Nhập số tiền trước.", "warn");
-      if (!confirm(`${sign > 0 ? "Cộng" : "Trừ"} ${vnd(n)}?`)) return;
-      await runTransaction(db, (tx) => changeBalance(tx, uid, sign * n));
-      await loadAdminTools();
-    });
-    function renderAdmDocs() {
-      if (!currentUserIsAdmin) return;
-      $("dSubjects").innerHTML = [...new Set(["Toán","Lý","Hóa","Văn","Tin", ...DOCS_LIST.map(d => d.subject)])].map(x => `<option value="${escapeHtml(x)}">`).join("");
-      $("dList").innerHTML = DOCS_LIST.map(d => `<div class="flex gap-2 p-2 rounded-lg bg-white/5"><span class="flex-1">${escapeHtml(d.subject)} · ${escapeHtml(d.title)} · ${d.kind === "money" ? vnd(d.price) : d.kind === "vip" ? "VIP" : "Miễn phí"}</span><button class="b" onclick="editDoc('${d.id}')">Sửa</button><button class="b" onclick="removeDoc('${d.id}')">Xóa</button></div>`).join("");
-    }
-    window.editDoc = (id) => adminRun(async () => {
-      const d = DOCS_LIST.find(x => x.id === id) || {};
-      editingId = id || null;
-      $("dTitle").value = d.title || ""; $("dSubject").value = d.subject || ""; $("dKind").value = d.kind || "free"; $("dPrice").value = d.price || "";
-      $("dUrl").value = id ? (await getDoc(doc(db, "doc_links", id))).data()?.url || "" : "";
-    });
-    window.saveDoc = () => adminRun(async () => {
-      const title = $("dTitle").value.trim(), subject = $("dSubject").value.trim(), kind = $("dKind").value, url = $("dUrl").value.trim();
-      const price = kind === "money" ? Math.round(Number($("dPrice").value)) : 0;
-      if (!title || !subject || !url.startsWith("https://") || (kind === "money" && !(price > 0))) return showToast("Điền đủ tên, chủ đề, đường dẫn https và giá.", "warn");
-      const ref = editingId ? doc(db, "docs", editingId) : doc(collection(db, "docs"));
-      const batch = writeBatch(db);
-      batch.set(ref, { title, subject, kind, price, url: kind === "free" ? url : "" });
-      batch.set(doc(db, "doc_links", ref.id), { url });
-      await batch.commit();
-      editDoc(); showToast("Đã lưu tài liệu.");
-    });
-    window.removeDoc = (id) => adminRun(async () => {
-      if (!confirm("Xóa tài liệu này?")) return;
-      await deleteDoc(doc(db, "docs", id)); await deleteDoc(doc(db, "doc_links", id));
-    });
 
     // Áp dụng giao diện đã lưu cục bộ ngay cả khi chưa đăng nhập.
     applyAccountTheme(readSavedTheme());
 
     // Khởi tạo giao diện ban đầu
     updateTpbankQrImages("");
-    renderDocsGrid();
-    renderPromptsGrid();
+    applyRoute();
+    renderMyOrders();
   </script>
 </body>
 </html>
