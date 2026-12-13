@@ -184,6 +184,9 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #22d3ee;
     }
+    #accountSettingsBtn{display:none!important}
+    .inp{background:#060818;border:1px solid #3730a3;border-radius:.75rem;padding:.5rem .75rem;color:#fff;font-size:12px}
+    .b{background:#4f46e5;border-radius:.75rem;padding:.5rem .75rem;font-weight:700;color:#fff;font-size:12px}
   </style>
 </head>
 <body class="starfield antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -282,14 +285,16 @@
         </button>
 
         <!-- Nút mở menu Mobile -->
-        <button onclick="toggleMobileDrawer()" class="xl:hidden w-9 h-9 rounded-full bg-indigo-950/80 border border-indigo-400/30 flex items-center justify-center text-slate-200">
+        <button onclick="toggleMobileDrawer()" class="w-9 h-9 rounded-full bg-indigo-950/80 border border-indigo-400/30 flex items-center justify-center text-slate-200">
           <i class="fa-solid fa-bars text-sm"></i>
         </button>
       </div>
     </div>
 
     <!-- Menu xổ xuống Mobile -->
-    <div id="mobileDrawer" class="hidden xl:hidden bg-[#090d26]/95 border-b border-indigo-500/25 px-4 py-4 space-y-2.5">
+    <div id="mobileDrawer" class="hidden max-h-[80vh] overflow-y-auto bg-[#090d26]/95 border-b border-indigo-500/25 px-4 py-4 space-y-2.5">
+      <button onclick="toggleMobileDrawer(); openSettingsModal()" class="w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600/40">⚙️ Cài đặt & Hồ sơ</button>
+      <button id="drawerLogoutBtn" onclick="toggleMobileDrawer(); logoutFirebase()" class="hidden w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold text-rose-200 bg-rose-500/20">🚪 Đăng xuất</button>
       <div class="relative lg:hidden mb-2">
         <input
           type="text"
@@ -709,6 +714,7 @@
         <button type="submit" id="emailAuthSubmitBtn" class="w-full py-3 rounded-xl btn-cyan-purple text-white font-bold text-xs sm:text-sm">
           Đăng nhập ngay
         </button>
+        <button type="button" onclick="forgotPassword()" class="w-full text-xs text-cyan-300">Quên mật khẩu?</button>
       </form>
     </div>
   </div>
@@ -725,6 +731,7 @@
         <p class="text-xs text-slate-400 mt-1">Quản lý tên hiển thị, ảnh đại diện và giao diện ZENUS.</p>
       </div>
 
+      <div id="accInfo" class="mb-4 p-3 rounded-xl bg-[#0b0f29] text-xs text-slate-200 space-y-1 break-all"></div>
       <form id="accountSettingsForm" class="space-y-4" onsubmit="saveAccountSettings(event)">
         <div class="flex items-center gap-4">
           <img id="settingsAvatarPreview" alt="Ảnh đại diện xem trước" class="w-16 h-16 rounded-full object-cover bg-indigo-950 border border-cyan-400/40" />
@@ -763,6 +770,15 @@
           </button>
         </div>
       </form>
+      <div class="mt-4 pt-3 border-t border-white/10 space-y-2">
+        <div class="flex justify-between items-center gap-2 text-xs text-slate-200"><span>Mật khẩu: ••••••••</span><button type="button" class="b" onclick="document.getElementById('pwBox').classList.toggle('hidden')">Đổi mật khẩu</button></div>
+        <div id="pwBox" class="hidden space-y-2">
+          <input id="pwCur" type="password" class="inp w-full" placeholder="Mật khẩu hiện tại">
+          <input id="pwNew" type="password" class="inp w-full" placeholder="Mật khẩu mới (từ 6 ký tự)">
+          <input id="pwNew2" type="password" class="inp w-full" placeholder="Nhập lại mật khẩu mới">
+          <button type="button" class="b w-full" onclick="changePassword()">Cập nhật mật khẩu</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -900,6 +916,7 @@
       <div class="flex gap-2 mb-3">
         <button onclick="switchAdminSubTab('codes')" id="adminSubTabCodes" class="px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white">Danh sách Mã VIP</button>
         <button onclick="switchAdminSubTab('orders')" id="adminSubTabOrders" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:text-white">Đơn đặt Slide PPTX</button>
+        <button onclick="switchAdminSubTab('tools')" id="adminSubTabTools" class="b">Tiện ích</button>
       </div>
 
       <!-- Bảng danh sách mã VIP -->
@@ -919,6 +936,13 @@
         </table>
       </div>
 
+      <div id="adminToolsSection" class="hidden space-y-3 text-xs text-white">
+        <div id="admStats" class="font-bold text-cyan-300"></div>
+        <div class="flex flex-wrap gap-2 items-center">Số mã:<input id="admQty" type="number" min="1" max="50" value="10" class="inp w-20"><button class="b" onclick="adminBatch()">Tạo hàng loạt (theo quyền lợi ở trên)</button><button class="b" onclick="adminCopyUnused()">Copy mã chưa dùng</button></div>
+        <div class="flex flex-wrap gap-2"><select id="admDoc" class="inp"></select><input id="admUrl" class="inp flex-1" placeholder="Link Drive tài liệu VIP"><button class="b" onclick="adminSaveLink()">Lưu link kín</button></div>
+        <input id="admSearch" class="inp w-full" oninput="renderAdmUsers()" placeholder="Tìm người dùng theo email / tên">
+        <div id="admUsers" class="space-y-1"></div>
+      </div>
       <!-- Bảng danh sách đơn đặt Slide -->
       <div id="adminOrdersSection" class="hidden overflow-x-auto rounded-2xl border border-indigo-500/25 bg-[#090d26]">
         <table class="w-full text-left text-xs">
@@ -957,7 +981,7 @@
           src="./zalo-qr.png"
           alt="Mã QR Zalo Admin ZENUS"
           class="w-full h-full object-contain"
-          onerror="this.onerror=null; this.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https://zalo.me';"
+          onerror="this.onerror=null; this.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https%3A%2F%2Fzaloapp.com%2Fqr%2Fp%2F1t6n4kl1etxm4';"
         />
       </div>
 
@@ -965,6 +989,7 @@
         Mở ứng dụng <strong>Zalo</strong> -> bấm biểu tượng <strong>Quét QR</strong> ở góc trên bên phải để kết bạn ngay.
       </p>
 
+      <a href="https://zaloapp.com/qr/p/1t6n4kl1etxm4" target="_blank" rel="noopener" class="block mb-2 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">Mở Zalo Admin</a>
       <button onclick="closeModal('contactModal')" class="w-full py-2.5 rounded-xl btn-cyan-purple text-white font-bold text-xs">
         Đã hiểu
       </button>
@@ -1014,7 +1039,8 @@
       signInWithPopup,
       GoogleAuthProvider,
       signOut,
-      updateProfile
+      updateProfile, sendPasswordResetEmail, updatePassword, reauthenticateWithCredential,
+      reauthenticateWithPopup, EmailAuthProvider, linkWithCredential
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
       getFirestore,
@@ -1026,7 +1052,7 @@
       addDoc,
       deleteDoc,
       onSnapshot,
-      runTransaction,
+      runTransaction, getDocs, writeBatch,
       serverTimestamp,
       arrayUnion,
       query,
@@ -1230,103 +1256,41 @@
       return data.active === true && data.roles === "admin";
     }
 
+    let pendingName = "", syncError = "";
     onAuthStateChanged(auth, async (user) => {
-      currentUser = user;
-      currentUserProfile = null;
-      currentUserIsAdmin = false;
-
-      if (unsubscribeUserDoc) {
-        unsubscribeUserDoc();
-        unsubscribeUserDoc = null;
-      }
-      if (unsubscribeAdminDoc) {
-        unsubscribeAdminDoc();
-        unsubscribeAdminDoc = null;
-      }
+      currentUser = user; currentUserProfile = null; currentUserIsAdmin = false; syncError = "";
+      unsubscribeUserDoc?.(); unsubscribeAdminDoc?.();
+      unsubscribeUserDoc = unsubscribeAdminDoc = null;
       stopAdminDataListeners();
-
+      document.getElementById("drawerLogoutBtn").classList.toggle("hidden", !user);
       if (!user) {
-        currentUserProfile = null;
-        currentUserIsAdmin = false;
-        closeModal("settingsModal");
-        closeModal("walletModal");
-        closeModal("adminModal");
-        updateLoggedOutUI();
-        renderDocsGrid();
-        return;
+        ["settingsModal","walletModal","adminModal","buyDocModal"].forEach(id => closeModal(id));
+        document.getElementById("emailAuthForm").reset();
+        document.getElementById("pwBox").classList.add("hidden");
+        updateLoggedOutUI(); renderDocsGrid(); return;
       }
-
+      // Hiện trạng thái đã đăng nhập NGAY, kể cả khi Firestore bị lỗi (để luôn đăng xuất được)
+      const name = pendingName || user.displayName || (user.email || "Học viên").split("@")[0];
+      pendingName = "";
+      currentUserProfile = { displayName: name, balance: 0, isVip: false, unlockedDocs: [], theme: readSavedTheme() };
+      const refresh = () => { updateLoggedInUI(); renderDocsGrid(); };
+      const fail = (e) => { console.error(e); syncError = e.code || e.message; showToast("Lỗi Firestore: " + syncError + ". Kiểm tra Rules.", "warn"); };
+      const same = () => auth.currentUser?.uid === user.uid;
+      refresh();
+      unsubscribeAdminDoc = onSnapshot(doc(db, "admins", user.uid), (snap) => {
+        currentUserIsAdmin = isActiveAdminSnapshot(snap);
+        if (!currentUserIsAdmin) { closeModal("adminModal"); stopAdminDataListeners(); }
+        refresh();
+      }, fail);
       try {
-        const userRef = doc(db, "users", user.uid);
-        const adminRef = doc(db, "admins", user.uid);
-
-        // Lấy đồng thời hồ sơ và quyền. Quyền Admin chỉ dựa trên admins/{uid}.
-        const [userSnap, adminSnap] = await Promise.all([
-          getDoc(userRef),
-          getDoc(adminRef)
-        ]);
-
-        // Bỏ qua kết quả cũ nếu tài khoản đã đổi trong lúc chờ Firestore.
-        if (!auth.currentUser || auth.currentUser.uid !== user.uid) return;
-
-        currentUserIsAdmin = isActiveAdminSnapshot(adminSnap);
-
-        if (!userSnap.exists()) {
-          const newProfile = {
-            email: user.email || "",
-            displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Học viên ZENUS"),
-            avatarDataUrl: "",
-            theme: "cosmic",
-            balance: 0,
-            isVip: currentUserIsAdmin,
-            unlockedDocs: [],
-            role: currentUserIsAdmin ? "admin" : "user",
-            createdAt: serverTimestamp()
-          };
-          await setDoc(userRef, newProfile);
-        }
-
-        if (!auth.currentUser || auth.currentUser.uid !== user.uid) return;
-
-        // Theo dõi hồ sơ người dùng. Không lấy role từ users/{uid} làm quyền bảo mật.
-        unsubscribeUserDoc = onSnapshot(userRef, (docSnap) => {
-          if (!docSnap.exists() || !currentUser || currentUser.uid !== user.uid) return;
-          currentUserProfile = {
-            ...docSnap.data(),
-            role: currentUserIsAdmin ? "admin" : "user"
-          };
-          updateLoggedInUI();
-          renderDocsGrid();
-        }, (error) => {
-          console.error("Lỗi đồng bộ hồ sơ người dùng:", error);
-          showToast("Không thể đồng bộ hồ sơ tài khoản. Hãy kiểm tra Firestore Rules.", "warn");
-        });
-
-        // Theo dõi trạng thái Admin theo thời gian thực, để quyền bị thu hồi được áp dụng ngay.
-        unsubscribeAdminDoc = onSnapshot(adminRef, (adminDocSnap) => {
-          if (!currentUser || currentUser.uid !== user.uid) return;
-          currentUserIsAdmin = isActiveAdminSnapshot(adminDocSnap);
-
-          if (!currentUserIsAdmin) {
-            closeModal("adminModal");
-            stopAdminDataListeners();
-          }
-
-          if (currentUserProfile) {
-            currentUserProfile.role = currentUserIsAdmin ? "admin" : "user";
-            updateLoggedInUI();
-          }
-        }, (error) => {
-          console.error("Lỗi kiểm tra quyền Admin:", error);
-          currentUserIsAdmin = false;
-          if (currentUserProfile) updateLoggedInUI();
-          showToast("Không thể xác minh quyền Admin.", "warn");
-        });
-      } catch (error) {
-        console.error("Lỗi khởi tạo tài khoản ZENUS:", error);
-        currentUserIsAdmin = false;
-        showToast("Đăng nhập thành công nhưng chưa tải được hồ sơ. Hãy kiểm tra Firestore Rules.", "warn");
-      }
+        const ref = doc(db, "users", user.uid);
+        const snap = await getDoc(ref);
+        if (!same()) return;
+        if (!snap.exists()) await setDoc(ref, { email: user.email || "", displayName: name, avatarDataUrl: "", theme: "cosmic", balance: 0, isVip: false, unlockedDocs: [], createdAt: serverTimestamp() });
+        if (!same()) return;
+        unsubscribeUserDoc?.();
+        unsubscribeUserDoc = onSnapshot(ref, (d) => { if (d.exists() && same()) { currentUserProfile = d.data(); refresh(); } }, fail);
+      } catch (e) { fail(e); }
     });
 
     function updateLoggedInUI() {
@@ -1600,7 +1564,7 @@
         } else if (err.code === "auth/operation-not-allowed") {
           errBox.innerHTML = `<strong>Chưa bật Google Sign-In:</strong> Hãy vào Firebase Console -> <em>Bảo vệ -> Sign-in method</em> và bật nhà cung cấp <strong>Google</strong>.`;
         } else {
-          errBox.textContent = "Lỗi đăng nhập Google: " + err.message;
+          errBox.textContent = /Zalo|FBAN|FBAV|Instagram/i.test(navigator.userAgent) ? "Trình duyệt trong app không đăng nhập Google được. Hãy mở web bằng Chrome/Safari." : err.code === "auth/popup-closed-by-user" ? "Bạn đã đóng cửa sổ Google." : "Lỗi đăng nhập Google: " + err.message;
         }
       }
     };
@@ -1618,6 +1582,7 @@
 
       try {
         if (authMode === "signup") {
+          pendingName = displayName;
           const cred = await createUserWithEmailAndPassword(auth, email, password);
           if (displayName) {
             await updateProfile(cred.user, { displayName });
@@ -1707,12 +1672,12 @@
           });
 
           if (codeData.type === "vip_all") {
-            transaction.update(userRef, { isVip: true });
+            transaction.update(userRef, { isVip: true, lastCode: rawCode });
             return "👑 Kích hoạt thành công gói VIP toàn bộ tài liệu!";
           } else {
             const addAmount = Number(codeData.amount || 0);
             const newBalance = Number(userData.balance || 0) + addAmount;
-            transaction.update(userRef, { balance: newBalance });
+            transaction.update(userRef, { balance: newBalance, lastCode: rawCode });
             return `💰 Nạp thành công +${addAmount.toLocaleString("vi-VN")}đ vào ví!`;
           }
         });
@@ -1955,7 +1920,7 @@
             : `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-500 text-white font-bold text-[10px] shadow">Miễn phí</span>`;
 
           const bottomAction = isUnlocked
-            ? `<a href="${docItem.driveUrl}" target="_blank" class="mt-2.5 w-full py-1.5 px-2 rounded-lg bg-indigo-950/90 hover:bg-cyan-500/20 border border-indigo-400/25 text-slate-200 hover:text-cyan-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
+            ? `<a href="${docItem.driveUrl}" ${docItem.isVip ? `onclick="return openVipDoc('${docItem.id}')"` : ""} target="_blank" class="mt-2.5 w-full py-1.5 px-2 rounded-lg bg-indigo-950/90 hover:bg-cyan-500/20 border border-indigo-400/25 text-slate-200 hover:text-cyan-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
                 <i class="fa-regular fa-eye text-cyan-400"></i>
                 <span>Xem ngay</span>
               </a>`
@@ -2095,6 +2060,7 @@
 
     window.submitSlideRequest = async (e) => {
       e.preventDefault();
+      if (!currentUser) { openModal("authModal"); showToast("Đăng nhập để gửi đơn nhé!", "warn"); return; }
       const topic = document.getElementById("reqTopic").value;
       const slideCount = document.getElementById("reqSlideCount").value;
       const deadline = document.getElementById("reqDeadline").value;
@@ -2116,7 +2082,7 @@
 
         document.getElementById("slideDesignForm").reset();
         showToast("✅ Đã gửi đơn lên hệ thống! Bạn có thể quét Zalo để duyệt nhanh.");
-        openContactModal();
+        openModal("contactModal");
       } catch (err) {
         showToast("Lỗi gửi đơn: " + err.message, "warn");
       } finally {
@@ -2185,7 +2151,10 @@
     };
 
     window.openWalletModal = () => openModal("walletModal");
-    window.openContactModal = () => openModal("contactModal");
+    window.openContactModal = () => {
+      const w = window.open(ZALO, "_blank");
+      if (w) w.opener = null; else openModal("contactModal");
+    };
 
     window.openModal = (id) => {
       const el = document.getElementById(id);
@@ -2225,6 +2194,103 @@
         toast.classList.add("translate-y-24", "opacity-0");
       }, 3400);
     }
+
+    // ===== Zalo, tài khoản, tiện ích admin =====
+    const ZALO = "https://zaloapp.com/qr/p/1t6n4kl1etxm4";
+    const $ = (id) => document.getElementById(id);
+    const openSettingsBase = window.openSettingsModal;
+    window.openSettingsModal = () => {
+      if (!currentUser) return openModal("authModal");
+      openSettingsBase();
+      const p = currentUserProfile, u = currentUser;
+      const how = u.providerData.map(x => x.providerId === "password" ? "Email/Mật khẩu" : "Google").join(", ");
+      $("accInfo").innerHTML = [["Tên", p.displayName], ["Email", u.email], ["Vai trò", currentUserIsAdmin ? "👑 Admin" : "Thành viên"], ["Gói", currentUserIsAdmin || p.isVip ? "VIP" : "Thường"], ["Số dư", Number(p.balance || 0).toLocaleString("vi-VN") + "đ"], ["Đăng nhập bằng", how], ["Ngày tạo", new Date(u.metadata.creationTime).toLocaleDateString("vi-VN")], ["UID", u.uid], ...(syncError ? [["⚠ Lỗi đồng bộ", syncError]] : [])]
+        .map(([k, v]) => `<div><span class="text-slate-400">${k}:</span> ${escapeHtml(v)}</div>`).join("");
+      $("pwCur").classList.toggle("hidden", !u.providerData.some(x => x.providerId === "password"));
+    };
+    window.changePassword = async () => {
+      const u = auth.currentUser, cur = $("pwCur").value, nw = $("pwNew").value;
+      if (!u) return;
+      if (nw.length < 6 || nw !== $("pwNew2").value) return showToast("Mật khẩu mới cần từ 6 ký tự và nhập lại phải khớp.", "warn");
+      try {
+        if (u.providerData.some(x => x.providerId === "password")) {
+          await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, cur));
+          await updatePassword(u, nw);
+        } else {
+          await reauthenticateWithPopup(u, googleProvider);
+          await linkWithCredential(u, EmailAuthProvider.credential(u.email, nw));
+        }
+        ["pwCur","pwNew","pwNew2"].forEach(i => $(i).value = "");
+        $("pwBox").classList.add("hidden");
+        showToast("Đã đổi mật khẩu.");
+      } catch (e) { showToast(e.code === "auth/invalid-credential" || e.code === "auth/wrong-password" ? "Mật khẩu hiện tại không đúng." : "Lỗi: " + e.code, "warn"); }
+    };
+    window.forgotPassword = async () => {
+      const email = $("authEmailInput").value.trim();
+      if (!email) return showToast("Nhập email trước đã.", "warn");
+      try { await sendPasswordResetEmail(auth, email); showToast("Nếu email đã đăng ký, thư đặt lại sẽ được gửi (xem cả Spam)."); }
+      catch (e) { showToast("Lỗi: " + e.code, "warn"); }
+    };
+    window.openVipDoc = (id) => {
+      const w = window.open("", "_blank");
+      getDoc(doc(db, "doc_links", id)).then(d => {
+        const url = d.data()?.url;
+        if (!url?.startsWith("https://")) throw new Error();
+        if (w) { w.opener = null; w.location = url; } else location.href = url;
+      }).catch(() => { w?.close(); showToast("Tài liệu chưa có link hoặc bạn chưa có quyền.", "warn"); });
+      return false;
+    };
+    let admUsers = [];
+    const adminRun = async (fn) => { try { if (currentUserIsAdmin) await fn(); } catch (e) { showToast("Lỗi: " + e.message, "warn"); } };
+    const loadAdminTools = () => adminRun(async () => {
+      const [us, cs, os] = await Promise.all(["users","vip_codes","orders"].map(c => getDocs(collection(db, c))));
+      admUsers = us.docs.map(d => ({ id: d.id, ...d.data() }));
+      $("admStats").textContent = `Người dùng: ${us.size} · VIP: ${admUsers.filter(x => x.isVip).length} · Mã chưa dùng: ${cs.docs.filter(d => !d.data().used).length} · Đơn slide: ${os.size}`;
+      $("admDoc").innerHTML = DOCS_LIST.filter(d => d.isVip).map(d => `<option value="${d.id}">${d.title}</option>`).join("");
+      renderAdmUsers();
+    });
+    window.renderAdmUsers = () => {
+      const q = $("admSearch").value.toLowerCase();
+      $("admUsers").innerHTML = admUsers.filter(x => `${x.email} ${x.displayName}`.toLowerCase().includes(q)).slice(0, 30)
+        .map(x => `<div class="flex justify-between gap-2 p-2 rounded-lg bg-white/5"><span class="break-all">${escapeHtml(x.displayName)} · ${escapeHtml(x.email)}</span><button class="b shrink-0" onclick="adminToggleVip('${escapeHtml(x.id)}')">${x.isVip ? "Gỡ VIP" : "Cấp VIP"}</button></div>`).join("");
+    };
+    window.adminToggleVip = (id) => adminRun(async () => {
+      await updateDoc(doc(db, "users", id), { isVip: !admUsers.find(x => x.id === id).isVip });
+      await loadAdminTools();
+    });
+    window.adminBatch = () => adminRun(async () => {
+      const n = Math.min(50, Math.max(1, parseInt($("admQty").value) || 1));
+      const [type, amount] = $("adminCodeRewardSelect").value.split(":");
+      const batch = writeBatch(db), made = [];
+      for (let i = 0; i < n; i++) {
+        const code = "ZENUS-" + Array.from(crypto.getRandomValues(new Uint8Array(10)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+        made.push(code);
+        batch.set(doc(db, "vip_codes", code), { code, type, amount: Number(amount), used: false, usedByEmail: null, usedAt: null, createdAt: serverTimestamp() });
+      }
+      await batch.commit();
+      copyTextHelper(made.join("\n"));
+      showToast(`Đã tạo và copy ${n} mã.`);
+      await loadAdminTools();
+    });
+    window.adminCopyUnused = () => adminRun(async () => {
+      const list = (await getDocs(collection(db, "vip_codes"))).docs.filter(d => !d.data().used).map(d => d.id);
+      copyTextHelper(list.join("\n"));
+      showToast(`Đã copy ${list.length} mã.`);
+    });
+    window.adminSaveLink = () => adminRun(async () => {
+      const url = $("admUrl").value.trim();
+      if (!url.startsWith("https://")) return showToast("Link phải bắt đầu bằng https://", "warn");
+      await setDoc(doc(db, "doc_links", $("admDoc").value), { url });
+      $("admUrl").value = ""; showToast("Đã lưu link.");
+    });
+    window.switchAdminSubTab = (tab) => {
+      for (const t of ["Codes","Orders","Tools"]) {
+        const on = t.toLowerCase() === tab;
+        $(`admin${t}Section`).classList.toggle("hidden", !on);
+        $("adminSubTab" + t).style.opacity = on ? 1 : .55;
+      }
+      if (tab === "tools") loadAdminTools();
+    };
 
     // Áp dụng giao diện đã lưu cục bộ ngay cả khi chưa đăng nhập.
     applyAccountTheme(readSavedTheme());
