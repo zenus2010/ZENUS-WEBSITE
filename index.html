@@ -1309,9 +1309,9 @@
           closeModal("authModal");
           showToast("✅ Đăng ký thành công! Tài khoản đã lưu trên đám mây.");
         } else {
-          try {
+          
                       await signInWithEmailAndPassword(auth, email, password);
-          }
+          
           closeModal("authModal");
           showToast("👋 Chào mừng bạn quay trở lại ZENUS!");
         }
