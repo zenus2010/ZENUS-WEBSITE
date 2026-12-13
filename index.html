@@ -1885,7 +1885,7 @@
     }
 
     function thumbHtml(url, icon, badge = "") {
-      const safe = /^(https:|blob:)/.test(url || "") ? url : "";
+          const safe = /^(https:|blob:|data:image\/)/.test(url || "") ? url : "";
       return `<div class="thumb-fallback relative w-full rounded-xl overflow-hidden" style="aspect-ratio:16/10">
         <div class="absolute inset-0 flex items-center justify-center text-3xl text-cyan-200/80"><i class="fa-solid ${escapeHtml(icon)}"></i></div>
         ${safe ? `<img src="${escapeHtml(safe)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()">` : ""}
@@ -2905,13 +2905,16 @@
           link = { url: typedUrl };
         }
 
-        if (form.image) {
-          const path = `thumbnails/${id}/${Date.now()}.${form.image.type.split("/")[1]}`;
-          const ref = await uploadWithProgress(path, form.image, { contentType: form.image.type, cacheControl: "public,max-age=31536000" }, progress);
-          uploaded.push(path);
-          done += form.image.size;
-          thumbUrl = await getDownloadURL(ref);
-          thumbPath = path;
+                if (form.image) {
+          const bmp = await createImageBitmap(form.image);
+          const k = Math.min(1, 480 / Math.max(bmp.width, bmp.height));
+          const c = Object.assign(document.createElement("canvas"), { width: bmp.width * k, height: bmp.height * k });
+          const g = c.getContext("2d");
+          g.fillStyle = "#fff";
+          g.fillRect(0, 0, c.width, c.height);
+          g.drawImage(bmp, 0, 0, c.width, c.height);
+          thumbUrl = c.toDataURL("image/jpeg", 0.75);
+          thumbPath = "";
         } else if (imgUrl) {
           thumbUrl = imgUrl;
           thumbPath = "";
