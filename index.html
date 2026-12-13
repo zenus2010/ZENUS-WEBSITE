@@ -1310,19 +1310,7 @@
           showToast("✅ Đăng ký thành công! Tài khoản đã lưu trên đám mây.");
         } else {
           try {
-            await signInWithEmailAndPassword(auth, email, password);
-          } catch (loginErr) {
-            // Tự động khởi tạo tài khoản Admin mặc định trên Firebase nếu lần đầu đăng nhập
-            if (
-              email.toLowerCase() === BANK_CONFIG.adminEmail &&
-              password === "zenusadmin2026" &&
-              (loginErr.code === "auth/user-not-found" || loginErr.code === "auth/invalid-credential")
-            ) {
-              const adminCred = await createUserWithEmailAndPassword(auth, email, password);
-              await updateProfile(adminCred.user, { displayName: "Admin ZENUS" });
-            } else {
-              throw loginErr;
-            }
+                      await signInWithEmailAndPassword(auth, email, password);
           }
           closeModal("authModal");
           showToast("👋 Chào mừng bạn quay trở lại ZENUS!");
