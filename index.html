@@ -271,7 +271,7 @@
         <!-- Nút Bảng Điều Khiển Admin (Chỉ hiện khi role === 'admin') -->
         <button id="adminPanelBtn" onclick="openAdminModal()" class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 hover:brightness-110 text-white text-xs font-bold shadow-lg shadow-amber-500/30 transition shrink-0">
           <i class="fa-solid fa-shield-halved"></i>
-          <span class="hidden sm:inline">Admin</span>
+          <span class="hidden sm:inline">Quản trị</span>
         </button>
 
         <!-- Nút Đăng nhập / Tài khoản -->
@@ -568,7 +568,7 @@
             <div class="mt-2 flex gap-1.5 w-full max-w-[146px]">
               <button onclick="copyBankAccount()" class="flex-1 py-1.5 px-2 rounded-full bg-indigo-950/90 hover:bg-indigo-800 border border-indigo-400/40 text-[10.5px] font-semibold text-cyan-200 flex items-center justify-center gap-1 transition" title="Sao chép số tài khoản">
                 <i class="fa-regular fa-copy"></i>
-                <span>Copy STK</span>
+                <span>Chép số TK</span>
               </button>
               <button onclick="downloadQrImage()" class="py-1.5 px-2.5 rounded-full bg-purple-950/90 hover:bg-purple-800 border border-purple-400/40 text-[10.5px] font-semibold text-purple-100 transition" title="Tải ảnh QR">
                 <i class="fa-solid fa-download"></i>
@@ -820,38 +820,15 @@
         </div>
       </div>
 
-      <!-- Khu vực chuyển khoản TPBank QR -->
-      <div class="p-4 rounded-2xl bg-[#0d1130]/90 border border-indigo-400/30">
-        <h4 class="font-display font-bold text-sm text-white mb-2 flex items-center gap-2">
-          <i class="fa-solid fa-qrcode text-cyan-400"></i>
-          <span>Nạp Tiền Qua Ngân Hàng TPBank</span>
-        </h4>
-
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-          <div class="sm:col-span-5 bg-white p-2 rounded-2xl mx-auto">
-            <img id="modalTpbankQrImg" src="" alt="TPBank QR" class="w-36 h-36 object-contain" />
-          </div>
-          <div class="sm:col-span-7 space-y-2 text-xs">
-            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
-              <div class="flex justify-between"><span class="text-slate-400">Ngân hàng:</span><strong class="text-purple-300">TPBank (Tiên Phong)</strong></div>
-              <div class="flex justify-between"><span class="text-slate-400">Chủ TK:</span><strong class="text-white">BACH THANH DO</strong></div>
-              <div class="flex justify-between items-center">
-                <span class="text-slate-400">Số TK:</span>
-                <button onclick="copyBankAccount()" class="font-mono font-bold text-cyan-300 hover:underline">10006510501 <i class="fa-regular fa-copy ml-1"></i></button>
-              </div>
-              <div class="pt-1 border-t border-white/10">
-                <span class="text-slate-400 block text-[10.5px]">Nội dung chuyển khoản:</span>
-                <strong id="transferMemoPreview" class="text-amber-300 font-mono text-[11px] break-all">ZENUS NAP</strong>
-              </div>
-            </div>
-
-            <button onclick="openContactModal()" class="w-full py-2 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 border border-blue-400/40 text-blue-200 font-bold text-xs transition">
-              <i class="fa-solid fa-comment-dots mr-1"></i> Chuyển xong? Nhắn Zalo nhận mã ngay
-            </button>
-          </div>
-        </div>
+      <div class="p-4 rounded-2xl bg-[#0d1130] border border-indigo-400/30 text-xs text-white space-y-2">
+        <h4 class="font-bold text-sm">Nạp tiền qua TPBank</h4>
+        <div class="flex gap-2"><input id="topAmt" type="number" min="10000" step="1000" value="20000" class="inp flex-1"><button class="b" onclick="createTopup()">Tạo yêu cầu nạp</button></div>
+        <img id="modalTpbankQrImg" alt="Mã QR" class="w-44 mx-auto bg-white rounded-xl">
+        <div>TPBank · BACH THANH DO · 10006510501</div>
+        <div>Nội dung chuyển khoản: <strong id="transferMemoPreview" class="text-amber-300"></strong></div>
+        <div class="text-slate-400">Bấm tạo yêu cầu trước, rồi chuyển đúng số tiền và nội dung. Quản trị viên duyệt xong tiền mới vào ví.</div>
+        <div id="myTopups" class="space-y-1"></div>
       </div>
-
       <!-- Nút Đăng xuất ở cuối Modal Tài khoản -->
       <div id="logoutFooterRow" class="hidden mt-4 pt-3 border-t border-white/10 flex justify-between items-center">
         <span class="text-[11px] text-emerald-400"><i class="fa-solid fa-cloud-check mr-1"></i> Đã đồng bộ Firebase</span>
@@ -917,6 +894,8 @@
         <button onclick="switchAdminSubTab('codes')" id="adminSubTabCodes" class="px-4 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white">Danh sách Mã VIP</button>
         <button onclick="switchAdminSubTab('orders')" id="adminSubTabOrders" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-slate-300 hover:text-white">Đơn đặt Slide PPTX</button>
         <button onclick="switchAdminSubTab('tools')" id="adminSubTabTools" class="b">Tiện ích</button>
+        <button onclick="switchAdminSubTab('topups')" id="adminSubTabTopups" class="b">Duyệt nạp tiền</button>
+        <button onclick="switchAdminSubTab('docs')" id="adminSubTabDocs" class="b">Tài liệu</button>
       </div>
 
       <!-- Bảng danh sách mã VIP -->
@@ -938,10 +917,21 @@
 
       <div id="adminToolsSection" class="hidden space-y-3 text-xs text-white">
         <div id="admStats" class="font-bold text-cyan-300"></div>
-        <div class="flex flex-wrap gap-2 items-center">Số mã:<input id="admQty" type="number" min="1" max="50" value="10" class="inp w-20"><button class="b" onclick="adminBatch()">Tạo hàng loạt (theo quyền lợi ở trên)</button><button class="b" onclick="adminCopyUnused()">Copy mã chưa dùng</button></div>
-        <div class="flex flex-wrap gap-2"><select id="admDoc" class="inp"></select><input id="admUrl" class="inp flex-1" placeholder="Link Drive tài liệu VIP"><button class="b" onclick="adminSaveLink()">Lưu link kín</button></div>
+        <div class="flex flex-wrap gap-2 items-center">Số mã:<input id="admQty" type="number" min="1" max="50" value="10" class="inp w-20"><button class="b" onclick="adminBatch()">Tạo hàng loạt (theo quyền lợi ở trên)</button><button class="b" onclick="adminCopyUnused()">Chép mã chưa dùng</button></div>
+        <div class="flex gap-2"><input id="admZalo" class="inp flex-1" placeholder="Số điện thoại Zalo (để bấm Liên hệ là mở danh thiếp)"><button class="b" onclick="saveZalo()">Lưu số Zalo</button></div>
+        <input id="admAmt" type="number" class="inp w-full" placeholder="Số tiền muốn cộng hoặc trừ">
         <input id="admSearch" class="inp w-full" oninput="renderAdmUsers()" placeholder="Tìm người dùng theo email / tên">
         <div id="admUsers" class="space-y-1"></div>
+      </div>
+      <div id="adminTopupsSection" class="hidden space-y-2 text-xs text-white"></div>
+      <div id="adminDocsSection" class="hidden space-y-2 text-xs text-white">
+        <input id="dTitle" class="inp w-full" placeholder="Tên tài liệu">
+        <input id="dSubject" list="dSubjects" class="inp w-full" placeholder="Chủ đề (chọn, hoặc gõ tên chủ đề mới)"><datalist id="dSubjects"></datalist>
+        <select id="dKind" class="inp w-full"><option value="free">Miễn phí</option><option value="vip">Dành cho VIP</option><option value="money">Mua bằng tiền</option></select>
+        <input id="dPrice" type="number" class="inp w-full" placeholder="Giá tiền (chỉ khi mua bằng tiền)">
+        <input id="dUrl" class="inp w-full" placeholder="Đường dẫn Google Drive">
+        <button class="b" onclick="saveDoc()">Lưu tài liệu</button> <button class="b" onclick="editDoc()">Làm trống ô</button>
+        <div id="dList" class="space-y-1"></div>
       </div>
       <!-- Bảng danh sách đơn đặt Slide -->
       <div id="adminOrdersSection" class="hidden overflow-x-auto rounded-2xl border border-indigo-500/25 bg-[#090d26]">
@@ -989,7 +979,7 @@
         Mở ứng dụng <strong>Zalo</strong> -> bấm biểu tượng <strong>Quét QR</strong> ở góc trên bên phải để kết bạn ngay.
       </p>
 
-      <a href="https://zaloapp.com/qr/p/1t6n4kl1etxm4" target="_blank" rel="noopener" class="block mb-2 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">Mở Zalo Admin</a>
+      <a id="zaloLink" href="#" target="_blank" rel="noopener" class="hidden mb-2 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs">Mở danh thiếp Zalo</a>
       <button onclick="closeModal('contactModal')" class="w-full py-2.5 rounded-xl btn-cyan-purple text-white font-bold text-xs">
         Đã hiểu
       </button>
@@ -1056,7 +1046,7 @@
       serverTimestamp,
       arrayUnion,
       query,
-      orderBy
+      orderBy, where
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     // Cấu hình Firebase chính thức từ dự án zenusai của bạn
@@ -1087,94 +1077,7 @@
     };
 
     // Dữ liệu Tài liệu ôn tập
-    const DOCS_LIST = [
-      {
-        id: "DOC1",
-        subject: "Toán",
-        title: "Tổng hợp công thức Toán 12",
-        isVip: false,
-        price: 0,
-        driveUrl: "https://drive.google.com",
-        theme: "from-blue-600 via-indigo-700 to-cyan-800",
-        artSvg: `<svg class="w-full h-full opacity-90" viewBox="0 0 200 110" fill="none">
-          <path d="M10 85 Q 55 15, 100 55 T 190 25" stroke="#38bdf8" stroke-width="2.5" fill="none"/>
-          <path d="M15 30 L 185 90" stroke="#818cf8" stroke-width="1" stroke-dasharray="4 4"/>
-          <text x="22" y="42" fill="#e0f2fe" font-size="13" font-family="monospace">∫ f(x)dx</text>
-          <text x="115" y="82" fill="#7dd3fc" font-size="12" font-family="monospace">sin²α+cos²α=1</text>
-        </svg>`
-      },
-      {
-        id: "DOC2",
-        subject: "Hóa",
-        title: "Đề thi Hóa THPT (2020 – 2025)",
-        isVip: true,
-        price: 29000,
-        driveUrl: "https://drive.google.com",
-        theme: "from-indigo-900 via-purple-900 to-blue-900",
-        artSvg: `<svg class="w-full h-full" viewBox="0 0 200 110" fill="none">
-          <path d="M55 25 H75 M60 25 V45 L42 85 H88 L70 45 V25" stroke="#38bdf8" stroke-width="2" fill="rgba(56,189,248,0.2)"/>
-          <path d="M125 20 H145 M130 20 V42 L112 85 H158 L140 42 V20" stroke="#f472b6" stroke-width="2" fill="rgba(244,114,182,0.25)"/>
-          <circle cx="65" cy="70" r="3" fill="#bae6fd"/><circle cx="135" cy="65" r="4" fill="#fbcfe8"/>
-        </svg>`
-      },
-      {
-        id: "DOC3",
-        subject: "Lý",
-        title: "Bộ đề Vật Lý HSG (cấp trường)",
-        isVip: true,
-        price: 29000,
-        driveUrl: "https://drive.google.com",
-        theme: "from-sky-900 via-blue-950 to-indigo-950",
-        artSvg: `<svg class="w-full h-full" viewBox="0 0 200 110" fill="none">
-          <ellipse cx="100" cy="55" rx="52" ry="18" transform="rotate(25 100 55)" stroke="#22d3ee" stroke-width="1.8"/>
-          <ellipse cx="100" cy="55" rx="52" ry="18" transform="rotate(-25 100 55)" stroke="#818cf8" stroke-width="1.8"/>
-          <ellipse cx="100" cy="55" rx="52" ry="18" transform="rotate(90 100 55)" stroke="#38bdf8" stroke-width="1.8"/>
-          <circle cx="100" cy="55" r="7" fill="#22d3ee"/>
-        </svg>`
-      },
-      {
-        id: "DOC4",
-        subject: "Tin",
-        title: "Python cơ bản (từ A đến Z)",
-        isVip: false,
-        price: 0,
-        driveUrl: "https://drive.google.com",
-        theme: "from-slate-900 via-blue-950 to-cyan-950",
-        artSvg: `<svg class="w-full h-full" viewBox="0 0 200 110" fill="none">
-          <rect x="28" y="18" width="144" height="74" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
-          <circle cx="40" cy="28" r="2.5" fill="#f87171"/><circle cx="48" cy="28" r="2.5" fill="#fbbf24"/><circle cx="56" cy="28" r="2.5" fill="#34d399"/>
-          <text x="40" y="50" fill="#22d3ee" font-size="11" font-family="monospace">def zenus_ai():</text>
-          <text x="48" y="68" fill="#a5b4fc" font-size="10" font-family="monospace">return "10 Điểm"</text>
-        </svg>`
-      },
-      {
-        id: "DOC5",
-        subject: "Văn",
-        title: "Sơ đồ tư duy Nghị luận Văn học",
-        isVip: false,
-        price: 0,
-        driveUrl: "https://drive.google.com",
-        theme: "from-purple-900 via-indigo-900 to-slate-900",
-        artSvg: `<svg class="w-full h-full" viewBox="0 0 200 110" fill="none">
-          <path d="M45 75 C75 45, 125 45, 155 75" stroke="#c084fc" stroke-width="2.5" fill="none"/>
-          <circle cx="100" cy="48" r="14" fill="rgba(192,132,252,0.25)" stroke="#e879f9" stroke-width="1.5"/>
-          <text x="84" y="88" fill="#f3e8ff" font-size="11" font-family="sans-serif">Mở - Thân - Kết</text>
-        </svg>`
-      },
-      {
-        id: "DOC6",
-        subject: "Khác",
-        title: "Tổng hợp 500 từ vựng Tiếng Anh THPT",
-        isVip: true,
-        price: 19000,
-        driveUrl: "https://drive.google.com",
-        theme: "from-cyan-900 via-teal-900 to-indigo-950",
-        artSvg: `<svg class="w-full h-full" viewBox="0 0 200 110" fill="none">
-          <text x="42" y="52" fill="#5eead4" font-size="18" font-weight="bold" font-family="sans-serif">A B C • IELTS</text>
-          <rect x="42" y="64" width="116" height="8" rx="4" fill="#2dd4bf" fill-opacity="0.35"/>
-        </svg>`
-      }
-    ];
+    let DOCS_LIST = [];
 
     // Dữ liệu Kho AI & Prompt PPTX
     const PROMPTS_LIST = [
@@ -1229,6 +1132,7 @@
     let unsubscribeAdminDoc = null;
     let unsubscribeAdminCodes = null;
     let unsubscribeAdminOrders = null;
+    let unsubMine = null, unsubTop = null;
 
     let activeSubject = "Tất cả";
     let searchKeyword = "";
@@ -1240,6 +1144,7 @@
     // LẮNG NGHE FIREBASE AUTH + ĐỒNG BỘ HỒ SƠ + PHÂN QUYỀN ADMIN
     // =========================================================================
     function stopAdminDataListeners() {
+      unsubTop?.(); unsubTop = null;
       if (unsubscribeAdminCodes) {
         unsubscribeAdminCodes();
         unsubscribeAdminCodes = null;
@@ -1267,6 +1172,7 @@
         ["settingsModal","walletModal","adminModal","buyDocModal"].forEach(id => closeModal(id));
         document.getElementById("emailAuthForm").reset();
         document.getElementById("pwBox").classList.add("hidden");
+        window.pendingTop = null; unsubMine?.(); unsubMine = null; $("myTopups").innerHTML = "";
         updateLoggedOutUI(); renderDocsGrid(); return;
       }
       // Hiện trạng thái đã đăng nhập NGAY, kể cả khi Firestore bị lỗi (để luôn đăng xuất được)
@@ -1493,8 +1399,8 @@
     // Tạo QR TPBank động
     function updateTpbankQrImages(email) {
       const cleanTag = email ? email.split("@")[0].replace(/[^a-zA-Z0-9]/g, "").toUpperCase() : "KHACH";
-      const memo = `ZENUS NAP ${cleanTag}`;
-      const qrUrl = `https://img.vietqr.io/image/${BANK_CONFIG.bankId}-${BANK_CONFIG.accountNo}-compact2.png?addInfo=${encodeURIComponent(
+      const memo = window.pendingTop?.memo || `ZENUS NAP ${cleanTag}`;
+      const qrUrl = `https://img.vietqr.io/image/${BANK_CONFIG.bankId}-${BANK_CONFIG.accountNo}-compact2.png?amount=${window.pendingTop?.amount || ""}&addInfo=${encodeURIComponent(
         memo
       )}&accountName=${encodeURIComponent(BANK_CONFIG.accountName)}`;
 
@@ -1889,62 +1795,24 @@
     // HIỂN THỊ TÀI LIỆU & MUA BẰNG SỐ DƯ VÍ TRÊN FIRESTORE
     // =========================================================================
     function renderDocsGrid() {
-      const container = document.getElementById("docsContainer");
-      let list = DOCS_LIST.filter((docItem) => {
-        const matchSubject = activeSubject === "Tất cả" || docItem.subject === activeSubject;
-        const matchQuery =
-          !searchKeyword ||
-          docItem.title.toLowerCase().includes(searchKeyword) ||
-          docItem.subject.toLowerCase().includes(searchKeyword);
-        return matchSubject && matchQuery;
-      });
-
-      if (!showAllDocs && activeSubject === "Tất cả" && !searchKeyword) {
-        list = list.slice(0, 4);
-      }
-
-      if (list.length === 0) {
-        container.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">Không tìm thấy tài liệu phù hợp.</div>`;
-        return;
-      }
-
-      const isGlobalVip = currentUserIsAdmin || Boolean(currentUserProfile?.isVip);
-      const unlockedList = Array.isArray(currentUserProfile?.unlockedDocs) ? currentUserProfile.unlockedDocs : [];
-
-      container.innerHTML = list
-        .map((docItem) => {
-          const isUnlocked = !docItem.isVip || isGlobalVip || unlockedList.includes(docItem.id);
-
-          const topBadge = docItem.isVip
-            ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-extrabold text-[10px] shadow flex items-center gap-1"><i class="fa-solid fa-crown text-[9px]"></i> VIP</span>`
-            : `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-emerald-500 text-white font-bold text-[10px] shadow">Miễn phí</span>`;
-
-          const bottomAction = isUnlocked
-            ? `<a href="${docItem.driveUrl}" ${docItem.isVip ? `onclick="return openVipDoc('${docItem.id}')"` : ""} target="_blank" class="mt-2.5 w-full py-1.5 px-2 rounded-lg bg-indigo-950/90 hover:bg-cyan-500/20 border border-indigo-400/25 text-slate-200 hover:text-cyan-300 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
-                <i class="fa-regular fa-eye text-cyan-400"></i>
-                <span>Xem ngay</span>
-              </a>`
-            : `<button onclick="openBuyDocModal('${docItem.id}')" class="mt-2.5 w-full py-1.5 px-2 rounded-lg bg-purple-950/80 hover:bg-purple-800/70 border border-purple-400/35 text-purple-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                <i class="fa-solid fa-gem text-cyan-300 text-[10px]"></i>
-                <span>${docItem.price.toLocaleString("vi-VN")}đ</span>
-              </button>`;
-
-          return `
-            <div class="sub-card rounded-2xl p-2.5 flex flex-col justify-between">
-              <div>
-                <div class="relative h-24 rounded-xl bg-gradient-to-br ${docItem.theme} overflow-hidden mb-2.5 border border-white/10">
-                  ${docItem.artSvg}
-                  ${topBadge}
-                </div>
-                <h3 class="font-display font-bold text-xs sm:text-[13px] text-white leading-snug line-clamp-2 min-h-[34px]">
-                  ${docItem.title}
-                </h3>
-              </div>
-              ${bottomAction}
-            </div>
-          `;
-        })
-        .join("");
+      const box = document.getElementById("docsContainer");
+      const subjects = ["Tất cả", ...new Set(DOCS_LIST.map(d => d.subject))];
+      if (!subjects.includes(activeSubject)) activeSubject = "Tất cả";
+      document.getElementById("subjectTabs").innerHTML = subjects.map(x => `<button data-s="${escapeHtml(x)}" onclick="filterSubject(this.dataset.s)" class="px-3.5 py-1.5 rounded-full text-xs shrink-0 text-white ${x === activeSubject ? "bg-indigo-600 font-bold" : "bg-[#131b46]"}">${escapeHtml(x)}</button>`).join("");
+      let list = DOCS_LIST.filter(d => (activeSubject === "Tất cả" || d.subject === activeSubject) && (!searchKeyword || `${d.title} ${d.subject}`.toLowerCase().includes(searchKeyword)));
+      if (!showAllDocs && activeSubject === "Tất cả" && !searchKeyword) list = list.slice(0, 8);
+      const vip = currentUserIsAdmin || Boolean(currentUserProfile?.isVip);
+      const mine = currentUserProfile?.unlockedDocs || [];
+      const cls = "mt-2 w-full py-1.5 rounded-lg text-xs font-bold text-center block bg-indigo-700 text-white";
+      box.innerHTML = list.map(d => {
+        const open = currentUserIsAdmin || d.kind === "free" || (d.kind === "vip" && vip) || mine.includes(d.id);
+        const tag = d.kind === "free" ? "Miễn phí" : d.kind === "vip" ? "👑 VIP" : Number(d.price).toLocaleString("vi-VN") + "đ";
+        const act = d.kind === "free" && d.url?.startsWith("https://") ? `<a class="${cls}" target="_blank" rel="noopener" href="${escapeHtml(d.url)}">Xem ngay</a>`
+          : open ? `<button class="${cls}" onclick="openVipDoc('${d.id}')">Xem ngay</button>`
+          : d.kind === "vip" ? `<button class="${cls}" onclick="openWalletModal()">Cần VIP</button>`
+          : `<button class="${cls}" onclick="openBuyDocModal('${d.id}')">Mua</button>`;
+        return `<div class="sub-card rounded-2xl p-3 flex flex-col justify-between"><div><div class="text-[10px] text-cyan-300">${escapeHtml(d.subject)} · ${tag}</div><h3 class="font-bold text-xs text-white mt-1">${escapeHtml(d.title)}</h3></div>${act}</div>`;
+      }).join("") || `<div class="col-span-full text-center py-8 text-xs text-slate-400">Chưa có tài liệu.</div>`;
     }
 
     window.openBuyDocModal = (docId) => {
@@ -2050,7 +1918,7 @@
               </div>
               <button onclick="copyPromptToClipboard('${item.id}')" class="w-full py-2 px-3 rounded-xl bg-[#182259] hover:bg-indigo-600 border border-indigo-400/30 text-slate-100 hover:text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition">
                 <i class="fa-regular fa-copy text-cyan-300"></i>
-                <span>Copy Prompt</span>
+                <span>Chép câu lệnh</span>
               </button>
             </div>
           `;
@@ -2246,13 +2114,12 @@
       const [us, cs, os] = await Promise.all(["users","vip_codes","orders"].map(c => getDocs(collection(db, c))));
       admUsers = us.docs.map(d => ({ id: d.id, ...d.data() }));
       $("admStats").textContent = `Người dùng: ${us.size} · VIP: ${admUsers.filter(x => x.isVip).length} · Mã chưa dùng: ${cs.docs.filter(d => !d.data().used).length} · Đơn slide: ${os.size}`;
-      $("admDoc").innerHTML = DOCS_LIST.filter(d => d.isVip).map(d => `<option value="${d.id}">${d.title}</option>`).join("");
       renderAdmUsers();
     });
     window.renderAdmUsers = () => {
       const q = $("admSearch").value.toLowerCase();
       $("admUsers").innerHTML = admUsers.filter(x => `${x.email} ${x.displayName}`.toLowerCase().includes(q)).slice(0, 30)
-        .map(x => `<div class="flex justify-between gap-2 p-2 rounded-lg bg-white/5"><span class="break-all">${escapeHtml(x.displayName)} · ${escapeHtml(x.email)}</span><button class="b shrink-0" onclick="adminToggleVip('${escapeHtml(x.id)}')">${x.isVip ? "Gỡ VIP" : "Cấp VIP"}</button></div>`).join("");
+        .map(x => `<div class="flex justify-between gap-2 p-2 rounded-lg bg-white/5"><span class="break-all">${escapeHtml(x.displayName)} · ${escapeHtml(x.email)} · ${Number(x.balance || 0).toLocaleString("vi-VN")}đ</span><button class="b" onclick="adminMoney('${escapeHtml(x.id)}',1)">+ Tiền</button><button class="b" onclick="adminMoney('${escapeHtml(x.id)}',-1)">− Tiền</button><button class="b shrink-0" onclick="adminToggleVip('${escapeHtml(x.id)}')">${x.isVip ? "Gỡ VIP" : "Cấp VIP"}</button></div>`).join("");
     };
     window.adminToggleVip = (id) => adminRun(async () => {
       await updateDoc(doc(db, "users", id), { isVip: !admUsers.find(x => x.id === id).isVip });
@@ -2284,13 +2151,112 @@
       $("admUrl").value = ""; showToast("Đã lưu link.");
     });
     window.switchAdminSubTab = (tab) => {
-      for (const t of ["Codes","Orders","Tools"]) {
+      for (const t of ["Codes","Orders","Tools","Topups","Docs"]) {
         const on = t.toLowerCase() === tab;
         $(`admin${t}Section`).classList.toggle("hidden", !on);
         $("adminSubTab" + t).style.opacity = on ? 1 : .55;
       }
       if (tab === "tools") loadAdminTools();
+      if (tab === "topups") watchTopups();
+      if (tab === "docs") renderAdmDocs();
     };
+
+    // ===== Tài liệu, nạp tiền, liên hệ =====
+    const vnd = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
+    let zaloPhone = "", editingId = null;
+    window.filterSubject = (x) => { activeSubject = x; renderDocsGrid(); };
+    onSnapshot(collection(db, "docs"), (q) => { DOCS_LIST = q.docs.map(d => ({ ...d.data(), id: d.id })); renderDocsGrid(); renderAdmDocs(); }, console.error);
+    onSnapshot(doc(db, "settings", "lienhe"), (d) => {
+      zaloPhone = String(d.data()?.zalo || "").replace(/\D/g, "");
+      $("zaloLink").href = "https://zalo.me/" + zaloPhone;
+      $("zaloLink").classList.toggle("hidden", !zaloPhone);
+      $("zaloLink").classList.toggle("block", !!zaloPhone);
+    }, console.error);
+    window.openContactModal = () => {
+      const w = zaloPhone && window.open("https://zalo.me/" + zaloPhone, "_blank");
+      if (w) w.opener = null; else openModal("contactModal");
+    };
+    window.saveZalo = () => adminRun(async () => {
+      await setDoc(doc(db, "settings", "lienhe"), { zalo: $("admZalo").value.replace(/\D/g, "") });
+      showToast("Đã lưu số Zalo.");
+    });
+    window.createTopup = async () => {
+      if (!currentUser) return openModal("authModal");
+      const amount = Math.round(Number($("topAmt").value));
+      if (!(amount >= 10000 && amount <= 5000000)) return showToast("Nạp từ 10.000đ đến 5.000.000đ.", "warn");
+      const tag = (currentUser.email || "KHACH").split("@")[0].replace(/[^a-zA-Z0-9]/g, "").slice(0, 8).toUpperCase();
+      const memo = `${tag} NAP${Math.floor(amount / 1000)}K ${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      try {
+        await addDoc(collection(db, "topups"), { uid: currentUser.uid, email: currentUser.email || "", amount, memo, status: "cho", createdAt: serverTimestamp() });
+        window.pendingTop = { memo, amount };
+        updateTpbankQrImages(currentUser.email);
+        showToast("Đã tạo yêu cầu. Hãy quét mã để chuyển khoản.");
+      } catch (e) { showToast("Lỗi tạo yêu cầu: " + e.code, "warn"); }
+    };
+    const label = { cho: "⏳ Chờ duyệt", duyet: "✅ Đã duyệt", huy: "❌ Đã hủy" };
+    const newest = (q) => q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    window.openWalletModal = () => {
+      openModal("walletModal");
+      if (!currentUser) return;
+      unsubMine?.();
+      unsubMine = onSnapshot(query(collection(db, "topups"), where("uid", "==", currentUser.uid)), (q) => {
+        $("myTopups").innerHTML = newest(q).slice(0, 5).map(t => `<div>${vnd(t.amount)} · ${escapeHtml(t.memo)} · ${label[t.status]}</div>`).join("");
+      }, console.error);
+    };
+    function watchTopups() {
+      if (unsubTop || !currentUserIsAdmin) return;
+      unsubTop = onSnapshot(collection(db, "topups"), (q) => {
+        $("adminTopupsSection").innerHTML = newest(q).sort((a, b) => (b.status === "cho") - (a.status === "cho")).slice(0, 50).map(t => `<div class="flex flex-wrap items-center gap-2 p-2 rounded-lg bg-white/5"><span class="flex-1 break-all">${escapeHtml(t.email)} yêu cầu nạp <b>${vnd(t.amount)}</b> · ${escapeHtml(t.memo)}</span>${t.status === "cho" ? `<button class="b" onclick="handleTopup('${t.id}',true)">Phê duyệt</button><button class="b" onclick="handleTopup('${t.id}',false)">Hủy</button>` : label[t.status]}</div>`).join("") || "Chưa có yêu cầu nạp tiền.";
+      }, (e) => showToast("Lỗi: " + e.code, "warn"));
+    }
+    const changeBalance = async (tx, uid, delta) => {
+      const ref = doc(db, "users", uid), u = await tx.get(ref);
+      const balance = Number(u.data()?.balance || 0) + delta;
+      if (!u.exists() || balance < 0) throw new Error("Không đủ số dư hoặc không có tài khoản.");
+      tx.update(ref, { balance });
+    };
+    window.handleTopup = (id, ok) => adminRun(async () => {
+      if (!confirm(ok ? "Bạn đã thấy tiền vào ngân hàng chưa? Duyệt?" : "Hủy yêu cầu này?")) return;
+      await runTransaction(db, async (tx) => {
+        const ref = doc(db, "topups", id), t = (await tx.get(ref)).data();
+        if (t.status !== "cho") throw new Error("Yêu cầu đã được xử lý.");
+        if (ok) await changeBalance(tx, t.uid, t.amount);
+        tx.update(ref, { status: ok ? "duyet" : "huy" });
+      });
+    });
+    window.adminMoney = (uid, sign) => adminRun(async () => {
+      const n = Math.round(Number($("admAmt").value));
+      if (!(n > 0)) return showToast("Nhập số tiền trước.", "warn");
+      if (!confirm(`${sign > 0 ? "Cộng" : "Trừ"} ${vnd(n)}?`)) return;
+      await runTransaction(db, (tx) => changeBalance(tx, uid, sign * n));
+      await loadAdminTools();
+    });
+    function renderAdmDocs() {
+      if (!currentUserIsAdmin) return;
+      $("dSubjects").innerHTML = [...new Set(["Toán","Lý","Hóa","Văn","Tin", ...DOCS_LIST.map(d => d.subject)])].map(x => `<option value="${escapeHtml(x)}">`).join("");
+      $("dList").innerHTML = DOCS_LIST.map(d => `<div class="flex gap-2 p-2 rounded-lg bg-white/5"><span class="flex-1">${escapeHtml(d.subject)} · ${escapeHtml(d.title)} · ${d.kind === "money" ? vnd(d.price) : d.kind === "vip" ? "VIP" : "Miễn phí"}</span><button class="b" onclick="editDoc('${d.id}')">Sửa</button><button class="b" onclick="removeDoc('${d.id}')">Xóa</button></div>`).join("");
+    }
+    window.editDoc = (id) => adminRun(async () => {
+      const d = DOCS_LIST.find(x => x.id === id) || {};
+      editingId = id || null;
+      $("dTitle").value = d.title || ""; $("dSubject").value = d.subject || ""; $("dKind").value = d.kind || "free"; $("dPrice").value = d.price || "";
+      $("dUrl").value = id ? (await getDoc(doc(db, "doc_links", id))).data()?.url || "" : "";
+    });
+    window.saveDoc = () => adminRun(async () => {
+      const title = $("dTitle").value.trim(), subject = $("dSubject").value.trim(), kind = $("dKind").value, url = $("dUrl").value.trim();
+      const price = kind === "money" ? Math.round(Number($("dPrice").value)) : 0;
+      if (!title || !subject || !url.startsWith("https://") || (kind === "money" && !(price > 0))) return showToast("Điền đủ tên, chủ đề, đường dẫn https và giá.", "warn");
+      const ref = editingId ? doc(db, "docs", editingId) : doc(collection(db, "docs"));
+      const batch = writeBatch(db);
+      batch.set(ref, { title, subject, kind, price, url: kind === "free" ? url : "" });
+      batch.set(doc(db, "doc_links", ref.id), { url });
+      await batch.commit();
+      editDoc(); showToast("Đã lưu tài liệu.");
+    });
+    window.removeDoc = (id) => adminRun(async () => {
+      if (!confirm("Xóa tài liệu này?")) return;
+      await deleteDoc(doc(db, "docs", id)); await deleteDoc(doc(db, "doc_links", id));
+    });
 
     // Áp dụng giao diện đã lưu cục bộ ngay cả khi chưa đăng nhập.
     applyAccountTheme(readSavedTheme());
