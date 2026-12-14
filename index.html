@@ -3113,6 +3113,88 @@
     window.removePrompt = (id) => adminRun(async () => {
       if (confirm("Xóa câu lệnh này?")) await savePrompts(promptItems.filter(x => x.id !== id));
     });
+        // ===== Khung hỏi đáp =====
+    {
+    const FAQ = [
+      ["Tài khoản", "Đăng ký thế nào?", "Bấm “Đăng nhập”, chọn đăng ký, nhập tên, email và mật khẩu từ 6 ký tự. Cũng có thể dùng Google.", "dang ky tao tai khoan"],
+      ["Tài khoản", "Quên mật khẩu?", "Ở bảng đăng nhập, nhập email rồi bấm “Quên mật khẩu”. Kiểm tra cả thư rác.", "quen mat khau"],
+      ["Tài khoản", "Đổi mật khẩu ở đâu?", "Bấm ☰ → “Cài đặt & Hồ sơ” → “Đổi mật khẩu”.", "doi mat khau"],
+      ["Tài khoản", "Không đăng nhập Google được?", "Đừng mở web trong Zalo hay Facebook. Hãy mở bằng Chrome hoặc Safari và cho phép cửa sổ bật lên.", "google dang nhap loi"],
+      ["Nạp tiền", "Nạp tiền thế nào?", "Đăng nhập, mở ví, nhập số tiền, bấm “Tạo yêu cầu nạp”, rồi chuyển đúng số tiền và nội dung.", "nap tien chuyen khoan vi"],
+      ["Nạp tiền", "Chuyển rồi mà chưa có tiền?", "Tiền chỉ vào ví sau khi quản trị viên duyệt. Xem trạng thái trong ví. Chờ lâu thì gửi câu hỏi kèm số tiền và nội dung chuyển.", "chuyen chua nhan tien cho duyet"],
+      ["Nạp tiền", "Ghi sai nội dung hoặc số tiền?", "Đừng chuyển thêm. Gửi cho quản trị viên số tiền, giờ chuyển và nội dung đã ghi để kiểm tra.", "sai noi dung nham so tien"],
+      ["Nạp tiền", "Nạp ít nhất bao nhiêu?", "Từ 10.000đ đến 5.000.000đ mỗi lần.", "toi thieu toi da nap bao nhieu"],
+      ["Nạp tiền", "Muốn hoàn tiền?", "Việc hoàn tiền do quản trị viên xem xét. Hãy gửi câu hỏi và nói rõ lý do.", "hoan tien tra lai"],
+      ["Mã VIP", "Nhập mã VIP ở đâu?", "Đăng nhập, bấm “Nhập mã VIP”, dán mã rồi xác nhận.", "nhap ma vip code"],
+      ["Mã VIP", "Mã báo đã dùng hoặc sai?", "Mỗi mã chỉ dùng một lần. Kiểm tra lại từng ký tự. Vẫn lỗi thì gửi mã cho quản trị viên.", "ma da dung sai khong hop le"],
+      ["Tài liệu", "Miễn phí, VIP, mua khác nhau thế nào?", "Miễn phí ai cũng xem được. VIP cần tài khoản VIP. Loại mua thì trừ tiền trong ví.", "mien phi vip mua gia tai lieu"],
+      ["Tài liệu", "Mua rồi không mở được?", "Đăng nhập đúng tài khoản đã mua và tải lại trang. Nếu Drive đòi quyền truy cập, hãy báo quản trị viên.", "mua khong mo duoc link loi quyen"],
+      ["Tài liệu", "Không đủ tiền để mua?", "Nạp thêm vào ví, đợi duyệt rồi mua lại.", "khong du tien so du"],
+      ["Câu lệnh và slide", "Dùng câu lệnh thế nào?", "Vào “Kho AI & Prompt PPTX”, bấm chép câu lệnh rồi dán vào công cụ AI bạn dùng.", "cau lenh prompt chep dung"],
+      ["Câu lệnh và slide", "Đặt làm slide thế nào?", "Đăng nhập, điền phiếu đặt slide rồi gửi. Xem lại ở “Đơn của tôi”.", "dat lam slide powerpoint don"],
+      ["Lỗi web", "Web hiện bản cũ hoặc bấm không được?", "Nhấn Ctrl+F5, hoặc đóng trình duyệt rồi mở lại. Vẫn lỗi thì gửi mô tả cho quản trị viên.", "web loi treo bam khong duoc trang trang"]
+    ];
+    const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+    const skip = "lam sao the nao toi minh khong duoc co la va bi cho cach muon hoi o dau roi thi".split(" ");
+    const rank = (list, textOf, words) => list.map(x => [x, words.filter(w => new Set(norm(textOf(x)).split(/\W+/)).has(w)).length]).filter(a => a[1] >= Math.ceil(words.length / 2)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(a => a[0]);
+    const qa = (f) => `<details class="p-2 rounded-lg bg-white/5"><summary class="cursor-pointer font-bold">${f[1]}</summary><p class="mt-1">${f[2]}</p></details>`;
+    const handoff = `<div class="pt-2">Chưa giải quyết được? Gõ rõ vấn đề vào ô trên rồi bấm:<div class="flex gap-2 mt-1"><button class="b" onclick="sendAsk()">Gửi quản trị viên</button><button class="b" onclick="openContactModal()">Nhắn Zalo</button></div></div>`;
+    document.body.insertAdjacentHTML("beforeend", `<button class="b" onclick="document.getElementById('askBox').classList.toggle('hidden')" style="position:fixed;left:16px;bottom:16px;z-index:40">💬 Hỏi đáp</button>
+    <div id="askBox" class="hidden text-xs text-white" style="position:fixed;left:16px;bottom:64px;z-index:40;width:min(340px,calc(100vw - 32px));max-height:70vh;overflow-y:auto;background:#0d1130;border:1px solid #4f46e5;border-radius:16px;padding:12px">
+      <div class="font-bold text-sm mb-2">Bạn cần giúp gì?</div>
+      <div class="flex gap-2 mb-2"><input id="askInput" maxlength="500" class="inp flex-1" placeholder="Gõ câu hỏi hoặc từ khóa"><button class="b" onclick="findAsk()">Tìm</button></div>
+      <div class="flex flex-wrap gap-1 mb-2">${[...new Set(FAQ.map(f => f[0]))].map(g => `<button class="b" onclick="askGroup('${g}')">${g}</button>`).join("")}</div>
+      <div id="askResult" class="space-y-2">${handoff}</div><div id="askMine" class="space-y-2 mt-2"></div></div>`);
+    window.askGroup = (g) => { $("askResult").innerHTML = FAQ.filter(f => f[0] === g).map(qa).join("") + handoff; };
+    window.findAsk = () => {
+      const words = norm($("askInput").value).split(/\W+/).filter(w => w && !skip.includes(w));
+      if (!words.length) return;
+      const found = rank(FAQ, f => f[1] + " " + f[3], words).map(qa);
+      const docs = rank(DOCS_LIST, d => d.title + " " + (d.description || ""), words).map(d => `<div class="p-2 rounded-lg bg-white/5">📄 Có tài liệu: <b>${escapeHtml(d.title)}</b></div>`);
+      const prompts = rank(PROMPTS_LIST, p => p.title + " " + p.bannerTitle, words).map(p => `<div class="p-2 rounded-lg bg-white/5">✨ Có câu lệnh: <b>${p.title}</b></div>`);
+      $("askResult").innerHTML = ([...found, ...docs, ...prompts].join("") || "Mình chưa tìm thấy câu trả lời.") + handoff;
+    };
+    $("askInput").addEventListener("keydown", (e) => { if (e.key === "Enter") findAsk(); });
+    window.sendAsk = async () => {
+      const text = $("askInput").value.trim();
+      if (!currentUser) { openModal("authModal"); return showToast("Đăng nhập để gửi câu hỏi nhé.", "warn"); }
+      if (!text) return showToast("Gõ câu hỏi vào ô trước đã.", "warn");
+      try {
+        await addDoc(collection(db, "questions"), { uid: currentUser.uid, email: currentUser.email || "", text, answer: "", createdAt: serverTimestamp() });
+        $("askInput").value = ""; showToast("Đã gửi. Câu trả lời sẽ hiện trong khung hỏi đáp.");
+      } catch (e) { showToast("Lỗi gửi câu hỏi: " + e.code, "warn"); }
+    };
+    const rows = (q) => q.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    let stopMine = null, stopAll = null;
+    onAuthStateChanged(auth, (user) => {
+      stopMine?.(); stopAll?.(); stopMine = stopAll = null;
+      $("askMine").innerHTML = "";
+      if (user) stopMine = onSnapshot(query(collection(db, "questions"), where("uid", "==", user.uid)), (q) => {
+        $("askMine").innerHTML = rows(q).slice(0, 5).map(x => `<div class="p-2 rounded-lg bg-indigo-900/40"><b>Bạn hỏi:</b> ${escapeHtml(x.text)}<br><b>Trả lời:</b> ${escapeHtml(x.answer || "⏳ Đang chờ quản trị viên")}</div>`).join("");
+      }, console.error);
+    });
+    $("adminSubTabDocs").insertAdjacentHTML("afterend", `<button id="adminSubTabAsks" class="b b-ghost" onclick="switchAdminSubTab('asks')">Câu hỏi</button>`);
+    $("adminDocsSection").insertAdjacentHTML("afterend", `<div id="adminAsksSection" class="hidden space-y-2 text-xs text-white"></div>`);
+    const before = window.switchAdminSubTab;
+    window.switchAdminSubTab = (tab) => {
+      before(tab);
+      const on = tab === "asks";
+      $("adminAsksSection").classList.toggle("hidden", !on);
+      $("adminSubTabAsks").classList.toggle("b-ghost", !on);
+      if (on && !stopAll) stopAll = onSnapshot(collection(db, "questions"), (q) => {
+        $("adminAsksSection").innerHTML = rows(q).sort((a, b) => !!a.answer - !!b.answer).map(x => `<div class="p-2 rounded-lg bg-white/5 space-y-1"><div class="break-all">${escapeHtml(x.email)}: ${escapeHtml(x.text)}</div><input id="ans_${x.id}" class="inp w-full" placeholder="Câu trả lời" value="${escapeHtml(x.answer)}"><button class="b" onclick="replyAsk('${x.id}')">Trả lời</button> <button class="b" onclick="removeAsk('${x.id}')">Xóa</button></div>`).join("") || "Chưa có câu hỏi.";
+      }, (e) => showToast("Lỗi: " + e.code, "warn"));
+    };
+    window.replyAsk = (id) => adminRun(async () => {
+      await updateDoc(doc(db, "questions", id), { answer: $("ans_" + id).value.trim() });
+      showToast("Đã trả lời.");
+    });
+    window.removeAsk = (id) => adminRun(async () => {
+      if (confirm("Xóa câu hỏi này?")) await deleteDoc(doc(db, "questions", id));
+    });
+    }
+ 
+ 
     // Khởi tạo giao diện ban đầu
     updateTpbankQrImages("");
     applyRoute();
